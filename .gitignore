@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Next.js
+.next/
+out/
+build/
+dist/
+
+# Runtime & persistence
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Testing
+playwright-report/
+test-results/
+coverage/
+
+# Local reference assets (do not push to public repo)
+b151f8198618367adab422d9a23a9cd4b31c87014fd7.webp
+b7596b6e9a63294ae15e91fd6f484757.mp4
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.log
