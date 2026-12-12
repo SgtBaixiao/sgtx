@@ -3,9 +3,11 @@ import { notFound } from "next/navigation";
 import { getDb } from "@/db";
 import { getViewerFromCookies } from "@/lib/http-auth";
 import { getVisibleArticleBySlug } from "@/modules/articles";
+import { listVisibleComments } from "@/modules/comments";
 import { NotFoundError } from "@/modules/access";
 import { SiteHeader } from "@/components/collage/SiteHeader";
 import { ArticleBlockRenderer } from "@/components/articles/ArticleBlockRenderer";
+import { ArticleCommentsSection } from "@/components/articles/ArticleCommentsSection";
 import {
   FoilTape,
   PavementFrame,
@@ -22,19 +24,22 @@ export default async function ArticleDetailPage({
   const { slug } = await params;
   const viewer = await getViewerFromCookies();
 
+  const db = getDb();
+  const decodedSlug = decodeURIComponent(slug);
   let article;
   try {
-    article = getVisibleArticleBySlug(
-      getDb(),
-      viewer,
-      decodeURIComponent(slug)
-    );
+    article = getVisibleArticleBySlug(db, viewer, decodedSlug);
   } catch (err) {
     if (err instanceof NotFoundError) {
       notFound();
     }
     throw err;
   }
+
+  const comments =
+    article.status === "published"
+      ? listVisibleComments(db, viewer, decodedSlug)
+      : [];
 
   return (
     <div className="min-h-screen">
@@ -102,6 +107,23 @@ export default async function ArticleDetailPage({
             </div>
           </PavementFrame>
         </article>
+
+        {article.status === "published" && (
+          <ArticleCommentsSection
+            slug={article.slug}
+            viewer={
+              viewer
+                ? {
+                    userId: viewer.userId,
+                    username: viewer.username,
+                    displayName: viewer.displayName,
+                    role: viewer.role,
+                  }
+                : null
+            }
+            initialComments={comments}
+          />
+        )}
       </main>
     </div>
   );
