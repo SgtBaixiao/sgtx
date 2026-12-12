@@ -1,0 +1,237 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Aged Paper & Ink */
+  --paper-base: #f3efe6;
+  --paper-aged: #eae3d5;
+  --paper-card: #faf7f0;
+  --ink-primary: #1c1a21;
+  --ink-muted: #5b5466;
+
+  /* Smoked Purple Palette (Indie + Pinterest Soft Vintage) */
+  --purple-smoked: #6b5b95;
+  --purple-dusk: #a697c4;
+  --purple-plum: #3d2b56;
+  --purple-mist: #e6e0f0;
+
+  /* Foil Silver & Pewter */
+  --silver-foil: #c5c9d1;
+  --silver-pewter: #8e94a0;
+
+  /* Pavement Crooked Rain Accents */
+  --pavement-rust: #7a2e2e;
+  --tape-olive: #8f9779;
+
+  /* Self-hosted Font Families */
+  --font-instrument-serif: "Instrument Serif";
+  --font-noto-serif-sc: "Noto Serif SC";
+  --font-lxgw-wenkai: "LXGW WenKai";
+  --font-newsreader: "Newsreader";
+  --font-special-elite: "Special Elite";
+  --font-ibm-plex-mono: "IBM Plex Mono";
+}
+
+html,
+body {
+  background-color: var(--paper-base);
+  color: var(--ink-primary);
+  font-family: var(--font-lxgw-wenkai), var(--font-newsreader), Georgia, serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--purple-mist);
+  color: var(--purple-plum);
+}
+
+/* Foil Silver metallic sheen */
+.silver-sheen {
+  background: linear-gradient(
+    135deg,
+    #dde1e8 0%,
+    #b8bec9 46%,
+    #e5e8ee 54%,
+    #b2b8c4 100%
+  );
+}
+
+/* Corrugated cardboard / halftone mat tribute to Pavement cover */
+.corrugated-mat {
+  background-color: #1c1a21;
+  background-image: repeating-linear-gradient(
+    -12deg,
+    #f3efe6 0px,
+    #f3efe6 3px,
+    #1c1a21 3px,
+    #1c1a21 6px
+  );
+}
+
+/* Hand-torn paper shadow & edge feel */
+.collage-shadow {
+  box-shadow:
+    3px 4px 0px rgba(28, 26, 33, 0.85),
+    6px 8px 16px rgba(61, 43, 86, 0.12);
+}
+
+.collage-shadow-soft {
+  box-shadow:
+    2px 3px 0px rgba(28, 26, 33, 0.72),
+    4px 8px 18px rgba(61, 43, 86, 0.1);
+}
+
+/* Low-framerate 6-7fps stepped retro film grain & micro-jitter */
+@keyframes film-grain-step {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-1.5%, 1%);
+  }
+  50% {
+    transform: translate(1%, -1.5%);
+  }
+  75% {
+    transform: translate(-1%, -0.5%);
+  }
+  100% {
+    transform: translate(0.5%, 1.5%);
+  }
+}
+
+@keyframes sticker-twitch-step {
+  0% {
+    transform: rotate(0deg) translate(0, 0);
+  }
+  33% {
+    transform: rotate(0.45deg) translate(0.5px, -0.5px);
+  }
+  66% {
+    transform: rotate(-0.35deg) translate(-0.5px, 0.5px);
+  }
+  100% {
+    transform: rotate(0deg) translate(0, 0);
+  }
+}
+
+@keyframes card-lift-step {
+  0% {
+    transform: translate(0, 0);
+  }
+  100% {
+    transform: translate(-2px, -3px);
+  }
+}
+
+.film-grain-animate {
+  animation: film-grain-step 0.65s steps(4, end) infinite;
+}
+
+.sticker-twitch {
+  animation: sticker-twitch-step 1.2s steps(3, end) infinite;
+}
+
+.collage-card-hover {
+  transition: transform 90ms steps(2, end), box-shadow 90ms steps(2, end);
+}
+
+.collage-card-hover:hover {
+  transform: translate(-2px, -3px);
+  box-shadow:
+    5px 6px 0px rgba(28, 26, 33, 0.9),
+    9px 12px 22px rgba(61, 43, 86, 0.18);
+}
+
+/* Respect accessibility reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .film-grain-animate,
+  .sticker-twitch {
+    animation: none !important;
+  }
+  .collage-card-hover {
+    transition: none !important;
+  }
+}
+
+/* Prose & Notion Block Editor readability — strictly NO jitter */
+.sgtx-prose {
+  font-family: var(--font-lxgw-wenkai), var(--font-newsreader), Georgia, serif;
+  font-size: 1.0625rem;
+  line-height: 1.85;
+  color: var(--ink-primary);
+}
+
+.sgtx-prose h1,
+.sgtx-prose h2,
+.sgtx-prose h3 {
+  font-family: var(--font-instrument-serif), var(--font-noto-serif-sc), Georgia, serif;
+  color: var(--purple-plum);
+  letter-spacing: -0.01em;
+}
+
+.sgtx-prose blockquote {
+  border-left: 3px solid var(--purple-smoked);
+  background: var(--paper-aged);
+  padding: 0.75rem 1.15rem;
+  margin: 1.25rem 0;
+  color: var(--ink-primary);
+}
+
+.sgtx-prose code {
+  font-family: var(--font-ibm-plex-mono), monospace;
+  background: var(--purple-mist);
+  color: var(--purple-plum);
+  padding: 0.12rem 0.35rem;
+  border-radius: 2px;
+  font-size: 0.9em;
+}
+
+.sgtx-prose pre {
+  font-family: var(--font-ibm-plex-mono), monospace;
+  background: #231d2d;
+  color: #f3efe6;
+  padding: 1rem 1.25rem;
+  border: 2px solid var(--ink-primary);
+  box-shadow: 3px 3px 0 var(--silver-foil);
+  overflow-x: auto;
+}
+
+.sgtx-prose pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+
+/* TipTap editor placeholder & task list */
+.ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: var(--ink-muted);
+  pointer-events: none;
+  height: 0;
+  opacity: 0.7;
+}
+
+.ProseMirror ul[data-type="taskList"] {
+  list-style: none;
+  padding: 0;
+}
+
+.ProseMirror ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.ProseMirror ul[data-type="taskList"] li > label {
+  flex: 0 0 auto;
+  margin-top: 0.28rem;
+  user-select: none;
+}
+
+.ProseMirror ul[data-type="taskList"] li > div {
+  flex: 1 1 auto;
+}
