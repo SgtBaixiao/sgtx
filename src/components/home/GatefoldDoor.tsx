@@ -5,9 +5,11 @@ import { FoilTape } from "@/components/collage/CollagePrimitives";
 
 export function GatefoldDoor({
   open,
+  onStartOpen,
   onOpen,
 }: {
   open: boolean;
+  onStartOpen?: () => void;
   onOpen: () => void;
 }) {
   const [dragOffset, setDragOffset] = useState(0);
@@ -17,6 +19,7 @@ export function GatefoldDoor({
 
   function triggerOpen() {
     if (animatingOut) return;
+    onStartOpen?.();
     setAnimatingOut(true);
     setTimeout(() => {
       onOpen();

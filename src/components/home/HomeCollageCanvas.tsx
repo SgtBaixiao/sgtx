@@ -42,13 +42,17 @@ export function HomeCollageCanvas({
     }
   }, []);
 
-  function handleDoorOpened() {
-    setDoorOpen(true);
+  function markGatefoldSessionOpened() {
     try {
       sessionStorage.setItem(GATEFOLD_SESSION_KEY, "1");
     } catch {
       // ignore
     }
+  }
+
+  function handleDoorOpened() {
+    setDoorOpen(true);
+    markGatefoldSessionOpened();
   }
 
   function handleWriteClick() {
@@ -85,7 +89,11 @@ export function HomeCollageCanvas({
 
   return (
     <>
-      <GatefoldDoor open={doorOpen} onOpen={handleDoorOpened} />
+      <GatefoldDoor
+        open={doorOpen}
+        onStartOpen={markGatefoldSessionOpened}
+        onOpen={handleDoorOpened}
+      />
 
       <div className="relative mx-auto min-h-screen max-w-6xl px-4 pb-16 pt-5 sm:px-8">
         {/* Pavement outer ink/rust tribute margin frame */}
