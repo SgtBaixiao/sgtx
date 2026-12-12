@@ -55,6 +55,7 @@ export function NotionBlockEditor({
   initialArticle,
   circles,
   members,
+  initialFeedback = null,
 }: {
   initialArticle?: {
     id: string;
@@ -69,6 +70,7 @@ export function NotionBlockEditor({
   };
   circles: CircleOption[];
   members: MemberOption[];
+  initialFeedback?: string | null;
 }) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -94,7 +96,7 @@ export function NotionBlockEditor({
 
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<string | null>(initialFeedback);
   const [slashOpen, setSlashOpen] = useState(false);
   const [slashFilter, setSlashFilter] = useState("");
   const [slashIndex, setSlashIndex] = useState(0);
@@ -379,7 +381,7 @@ export function NotionBlockEditor({
         targetStatus === "published" ? "已发布并同步权限" : "已存为草稿"
       );
       if (!articleId) {
-        router.replace(`/studio/articles/${data.article.id}`);
+        router.replace(`/studio/articles/${data.article.id}?saved=${targetStatus}`);
       } else {
         router.refresh();
       }

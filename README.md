@@ -52,6 +52,7 @@ npm run build
 2. 构建并启动服务：
    ```bash
    docker compose up -d --build
-   docker compose exec web npm run seed:owner
+   docker compose exec web node seed-owner.cjs
    ```
+   > 如首次仅想快速验证演示数据，也可改跑 `docker compose exec web node seed-demo.cjs`；若暂时通过纯 HTTP（`http://服务器IP:3000`）访问而非 HTTPS 域名，请务必在 `.env` 中设 `COOKIE_INSECURE=true`，否则浏览器不会回传登录 Cookie。
 3. 使用 `deploy/Caddyfile` 或 `deploy/nginx.conf` 配置域名反代与 HTTPS，定期运行 `bash scripts/backup.sh` 备份 `./data/db` 与 `./data/media`。

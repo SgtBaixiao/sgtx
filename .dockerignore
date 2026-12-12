@@ -1,0 +1,12 @@
+node_modules/
+.next/
+data/
+backups/
+.git/
+test-results/
+playwright-report/
+coverage/
+.env
+.env.*
+b151f8198618367adab422d9a23a9cd4b31c87014fd7.webp
+b7596b6e9a63294ae15e91fd6f484757.mp4

@@ -11,8 +11,10 @@ export const dynamic = "force-dynamic";
 
 export default async function StudioEditArticlePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ saved?: string }>;
 }) {
   const viewer = await getViewerFromCookies();
   if (!isOwner(viewer)) {
@@ -20,6 +22,13 @@ export default async function StudioEditArticlePage({
   }
 
   const { id } = await params;
+  const { saved } = await searchParams;
+  const initialFeedback =
+    saved === "published"
+      ? "已发布并同步权限"
+      : saved === "draft"
+        ? "已存为草稿"
+        : null;
   const db = getDb();
 
   let article;
@@ -46,6 +55,7 @@ export default async function StudioEditArticlePage({
         initialArticle={article}
         circles={circles}
         members={members}
+        initialFeedback={initialFeedback}
       />
     </StudioShell>
   );
