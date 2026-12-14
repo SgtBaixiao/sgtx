@@ -43,16 +43,16 @@ export function StudioShell({
           <div className="flex items-center gap-3">
             <Link
               href="/"
-              className="inline-flex items-center gap-1 border border-ink-primary bg-paper-card px-2.5 py-1 font-mono text-xs text-ink-primary hover:bg-purple-mist"
+              className="inline-flex items-center gap-1 border-2 border-ink-primary bg-paper-card px-2.5 py-1 font-mono text-xs text-ink-primary shadow-[2px_2px_0_#C82829] hover:bg-purple-mist"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
+              <ArrowLeft className="h-3.5 w-3.5 text-crimson-indie" />
               <span>回到 SgtX 首页</span>
             </Link>
             <div className="flex items-center gap-2">
               <span className="font-display text-xl font-bold text-purple-plum">
                 SgtX
               </span>
-              <StampBadge tone="purple">BACKSTAGE DESK · 站主工作台</StampBadge>
+              <StampBadge tone="crimson">BACKSTAGE DESK · 站主工作台</StampBadge>
             </div>
           </div>
 

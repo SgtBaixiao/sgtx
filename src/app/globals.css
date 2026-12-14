@@ -3,26 +3,28 @@
 @tailwind utilities;
 
 :root {
-  /* Aged Paper & Ink */
-  --paper-base: #f3efe6;
-  --paper-aged: #eae3d5;
-  --paper-card: #faf7f0;
-  --ink-primary: #1c1a21;
-  --ink-muted: #5b5466;
+  /* Aged Paper & Newsprint Ink */
+  --paper-base: #efe8da;
+  --paper-aged: #e3dac8;
+  --paper-card: #faf5ea;
+  --paper-kraft: #d7cab4;
+  --ink-primary: #18141e;
+  --ink-muted: #564d63;
 
-  /* Smoked Purple Palette (Indie + Pinterest Soft Vintage) */
-  --purple-smoked: #6b5b95;
-  --purple-dusk: #a697c4;
-  --purple-plum: #3d2b56;
-  --purple-mist: #e6e0f0;
+  /* Smoked Purple Palette (Indie + Pinterest Collage) */
+  --purple-smoked: #6b4e9b;
+  --purple-dusk: #b9a8d6;
+  --purple-plum: #2e1b47;
+  --purple-mist: #eae3f5;
 
   /* Foil Silver & Pewter */
-  --silver-foil: #c5c9d1;
-  --silver-pewter: #8e94a0;
+  --silver-foil: #d4d8e0;
+  --silver-pewter: #7d8491;
 
-  /* Pavement Crooked Rain Accents */
-  --pavement-rust: #7a2e2e;
-  --tape-olive: #8f9779;
+  /* Crimson Indie & Pavement Rust */
+  --crimson-indie: #c82829;
+  --pavement-rust: #8e1c1d;
+  --tape-olive: #7e8a68;
 
   /* Self-hosted Font Families */
   --font-instrument-serif: "Instrument Serif";
@@ -42,121 +44,266 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-::selection {
-  background: var(--purple-mist);
-  color: var(--purple-plum);
+/* Prevent Gatefold Door flash on reload within opened browser session */
+html.sgtx-door-opened [data-testid="gatefold-door"] {
+  display: none !important;
 }
 
-/* Foil Silver metallic sheen */
+::selection {
+  background: var(--purple-mist);
+  color: var(--crimson-indie);
+}
+
+/* Tactile Paper Vignette + Fiber Background */
+.paper-canvas-bg {
+  background-color: var(--paper-base);
+  background-image:
+    radial-gradient(circle at 18% 22%, rgba(185, 168, 214, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 82% 76%, rgba(200, 40, 41, 0.08) 0%, transparent 42%),
+    radial-gradient(circle at 50% 50%, transparent 55%, rgba(24, 20, 30, 0.08) 100%);
+}
+
+/* Metallic Folded Foil Silver with specular creases */
 .silver-sheen {
-  background: linear-gradient(
-    135deg,
-    #dde1e8 0%,
-    #b8bec9 46%,
-    #e5e8ee 54%,
-    #b2b8c4 100%
-  );
+  background-color: #d4d8e0;
+  background-image:
+    linear-gradient(
+      128deg,
+      rgba(255, 255, 255, 0.72) 0%,
+      rgba(176, 183, 196, 0.6) 24%,
+      rgba(246, 248, 251, 0.88) 41%,
+      rgba(138, 145, 160, 0.65) 56%,
+      rgba(235, 238, 244, 0.82) 74%,
+      rgba(154, 161, 174, 0.75) 100%
+    ),
+    repeating-linear-gradient(
+      -25deg,
+      rgba(255, 255, 255, 0.14) 0px,
+      rgba(255, 255, 255, 0.14) 2px,
+      rgba(24, 20, 30, 0.04) 2px,
+      rgba(24, 20, 30, 0.04) 5px
+    );
+}
+
+/* Halftone print dots overlay */
+.halftone-dots {
+  background-image: radial-gradient(rgba(24, 20, 30, 0.26) 1.15px, transparent 1.15px);
+  background-size: 6px 6px;
+}
+
+.halftone-dots-purple {
+  background-image: radial-gradient(rgba(46, 27, 71, 0.24) 1.2px, transparent 1.2px);
+  background-size: 5px 5px;
+}
+
+/* Translucent vellum paper scrap */
+.vellum-scrap {
+  background: rgba(250, 245, 234, 0.66);
+  backdrop-filter: blur(1.5px);
+  border: 1px dashed rgba(24, 20, 30, 0.42);
 }
 
 /* Corrugated cardboard / halftone mat tribute to Pavement cover */
 .corrugated-mat {
-  background-color: #1c1a21;
+  background-color: #18141e;
   background-image: repeating-linear-gradient(
-    -12deg,
-    #f3efe6 0px,
-    #f3efe6 3px,
-    #1c1a21 3px,
-    #1c1a21 6px
+    -14deg,
+    #faf5ea 0px,
+    #faf5ea 3px,
+    #18141e 3px,
+    #18141e 6px
   );
 }
 
-/* Hand-torn paper shadow & edge feel */
+/* Real Torn-Paper Jagged Clip Paths */
+.torn-edge-a {
+  clip-path: polygon(
+    0% 1.5%, 4% 0%, 9% 2%, 15% 0.4%, 22% 1.8%, 29% 0.2%, 37% 1.6%, 45% 0%, 53% 1.9%, 61% 0.3%, 69% 1.7%, 77% 0.1%, 85% 1.8%, 93% 0.3%, 100% 1.4%,
+    99% 14%, 100% 28%, 98.8% 43%, 100% 58%, 99.1% 74%, 100% 89%, 99.2% 98.5%,
+    94% 100%, 86% 98.4%, 78% 99.8%, 70% 98.2%, 62% 100%, 54% 98.5%, 46% 99.9%, 38% 98.3%, 30% 100%, 22% 98.4%, 14% 99.8%, 6% 98.3%, 0% 99.7%,
+    0.8% 85%, 0% 70%, 1.1% 55%, 0% 39%, 0.9% 24%
+  );
+}
+
+.torn-edge-b {
+  clip-path: polygon(
+    0.5% 0.8%, 7% 2%, 14% 0%, 23% 1.7%, 31% 0.2%, 40% 1.9%, 49% 0.4%, 58% 1.8%, 67% 0%, 76% 1.6%, 84% 0.3%, 92% 1.9%, 100% 0.5%,
+    99.3% 18%, 100% 34%, 98.9% 51%, 100% 68%, 99% 84%, 99.6% 99%,
+    91% 98.4%, 82% 100%, 73% 98.3%, 64% 99.8%, 55% 98.1%, 45% 100%, 36% 98.4%, 27% 99.9%, 18% 98.2%, 9% 100%, 0.4% 98.7%,
+    0% 82%, 1% 65%, 0% 48%, 1.1% 31%, 0% 15%
+  );
+}
+
+/* Hand-cut collage shadow */
 .collage-shadow {
   box-shadow:
-    3px 4px 0px rgba(28, 26, 33, 0.85),
-    6px 8px 16px rgba(61, 43, 86, 0.12);
+    3px 4px 0px rgba(24, 20, 30, 0.88),
+    7px 10px 20px rgba(46, 27, 71, 0.16);
 }
 
 .collage-shadow-soft {
   box-shadow:
-    2px 3px 0px rgba(28, 26, 33, 0.72),
-    4px 8px 18px rgba(61, 43, 86, 0.1);
+    2px 3px 0px rgba(24, 20, 30, 0.78),
+    5px 8px 16px rgba(46, 27, 71, 0.12);
 }
 
-/* Low-framerate 6-7fps stepped retro film grain & micro-jitter */
-@keyframes film-grain-step {
+.torn-drop-shadow {
+  filter: drop-shadow(3px 4px 0px rgba(24, 20, 30, 0.85))
+    drop-shadow(6px 10px 14px rgba(46, 27, 71, 0.16));
+}
+
+/* ================================================================
+   6-7fps Stop-Motion / Boiling Lines & Vintage Film Grain Motion
+   ================================================================ */
+
+/* Distinct 7fps film grain speckle shift */
+@keyframes film-grain-boil {
   0% {
-    transform: translate(0, 0);
+    transform: translate(0px, 0px) scale(1);
+    opacity: 0.14;
   }
-  25% {
-    transform: translate(-1.5%, 1%);
+  20% {
+    transform: translate(-18px, 12px) scale(1.01);
+    opacity: 0.17;
   }
-  50% {
-    transform: translate(1%, -1.5%);
+  40% {
+    transform: translate(14px, -16px) scale(1);
+    opacity: 0.12;
   }
-  75% {
-    transform: translate(-1%, -0.5%);
+  60% {
+    transform: translate(-10px, -11px) scale(1.015);
+    opacity: 0.18;
+  }
+  80% {
+    transform: translate(16px, 9px) scale(1);
+    opacity: 0.14;
   }
   100% {
-    transform: translate(0.5%, 1.5%);
+    transform: translate(0px, 0px) scale(1);
+    opacity: 0.14;
   }
 }
 
+/* Film scratch / dust flicker */
+@keyframes film-scratch-flicker {
+  0%, 100% { opacity: 0.08; transform: translateX(0px); }
+  16% { opacity: 0.24; transform: translateX(14px); }
+  33% { opacity: 0.04; transform: translateX(-9px); }
+  50% { opacity: 0.28; transform: translateX(22px); }
+  66% { opacity: 0.06; transform: translateX(-16px); }
+  83% { opacity: 0.2; transform: translateX(6px); }
+}
+
+/* 3-frame SVG Boiling Lines cycle at 6fps (0.5s total -> 166ms/frame) */
+@keyframes boil-frame-1 {
+  0%, 33.2% { opacity: 1; }
+  33.3%, 100% { opacity: 0; }
+}
+@keyframes boil-frame-2 {
+  0%, 33.2% { opacity: 0; }
+  33.3%, 66.5% { opacity: 1; }
+  66.6%, 100% { opacity: 0; }
+}
+@keyframes boil-frame-3 {
+  0%, 66.5% { opacity: 0; }
+  66.6%, 100% { opacity: 1; }
+}
+
+/* Noticeable 6fps stop-motion card/sticker twitch */
 @keyframes sticker-twitch-step {
   0% {
-    transform: rotate(0deg) translate(0, 0);
+    transform: rotate(0deg) translate(0px, 0px);
   }
-  33% {
-    transform: rotate(0.45deg) translate(0.5px, -0.5px);
+  25% {
+    transform: rotate(1.1deg) translate(1px, -1px);
   }
-  66% {
-    transform: rotate(-0.35deg) translate(-0.5px, 0.5px);
+  50% {
+    transform: rotate(-0.9deg) translate(-1px, 1px);
+  }
+  75% {
+    transform: rotate(0.6deg) translate(-0.5px, -1px);
   }
   100% {
-    transform: rotate(0deg) translate(0, 0);
+    transform: rotate(0deg) translate(0px, 0px);
   }
 }
 
-@keyframes card-lift-step {
-  0% {
-    transform: translate(0, 0);
-  }
-  100% {
-    transform: translate(-2px, -3px);
-  }
+/* Subtle 5fps card-edge stutter for collage cards */
+@keyframes collage-boil-jitter {
+  0% { transform: translate(0px, 0px); }
+  33% { transform: translate(0.7px, -0.7px); }
+  66% { transform: translate(-0.7px, 0.5px); }
+  100% { transform: translate(0px, 0px); }
+}
+
+/* Stepped turntable vinyl spin (low-fps retro motion) */
+@keyframes vinyl-step-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 .film-grain-animate {
-  animation: film-grain-step 0.65s steps(4, end) infinite;
+  animation: film-grain-boil 0.72s steps(1, end) infinite;
+}
+
+.film-scratch-animate {
+  animation: film-scratch-flicker 0.85s steps(1, end) infinite;
+}
+
+.boil-f1 {
+  animation: boil-frame-1 0.48s steps(1, end) infinite;
+}
+.boil-f2 {
+  animation: boil-frame-2 0.48s steps(1, end) infinite;
+}
+.boil-f3 {
+  animation: boil-frame-3 0.48s steps(1, end) infinite;
 }
 
 .sticker-twitch {
-  animation: sticker-twitch-step 1.2s steps(3, end) infinite;
+  animation: sticker-twitch-step 0.68s steps(1, end) infinite;
+}
+
+.collage-boil {
+  animation: collage-boil-jitter 0.54s steps(1, end) infinite;
+}
+
+.vinyl-step-spin {
+  animation: vinyl-step-spin 4.8s steps(24, end) infinite;
 }
 
 .collage-card-hover {
-  transition: transform 90ms steps(2, end), box-shadow 90ms steps(2, end);
+  transition: transform 110ms steps(3, end), filter 110ms steps(2, end);
 }
 
 .collage-card-hover:hover {
-  transform: translate(-2px, -3px);
-  box-shadow:
-    5px 6px 0px rgba(28, 26, 33, 0.9),
-    9px 12px 22px rgba(61, 43, 86, 0.18);
+  transform: translate(-3px, -4px) scale(1.015);
 }
 
-/* Respect accessibility reduced-motion preference */
 @media (prefers-reduced-motion: reduce) {
   .film-grain-animate,
-  .sticker-twitch {
+  .film-scratch-animate,
+  .boil-f1,
+  .boil-f2,
+  .boil-f3,
+  .sticker-twitch,
+  .collage-boil,
+  .vinyl-step-spin {
     animation: none !important;
+  }
+  .boil-f1 {
+    opacity: 1 !important;
+  }
+  .boil-f2,
+  .boil-f3 {
+    opacity: 0 !important;
   }
   .collage-card-hover {
     transition: none !important;
   }
 }
 
-/* Prose & Notion Block Editor readability — strictly NO jitter */
+/* Prose & Notion Block Editor readability — strictly ZERO jitter */
 .sgtx-prose {
   font-family: var(--font-lxgw-wenkai), var(--font-newsreader), Georgia, serif;
   font-size: 1.0625rem;
@@ -173,7 +320,7 @@ body {
 }
 
 .sgtx-prose blockquote {
-  border-left: 3px solid var(--purple-smoked);
+  border-left: 4px solid var(--crimson-indie);
   background: var(--paper-aged);
   padding: 0.75rem 1.15rem;
   margin: 1.25rem 0;
@@ -191,11 +338,11 @@ body {
 
 .sgtx-prose pre {
   font-family: var(--font-ibm-plex-mono), monospace;
-  background: #231d2d;
-  color: #f3efe6;
+  background: #221632;
+  color: #faf5ea;
   padding: 1rem 1.25rem;
   border: 2px solid var(--ink-primary);
-  box-shadow: 3px 3px 0 var(--silver-foil);
+  box-shadow: 4px 4px 0 var(--silver-foil);
   overflow-x: auto;
 }
 
@@ -205,7 +352,6 @@ body {
   padding: 0;
 }
 
-/* TipTap editor placeholder & task list */
 .ProseMirror p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);
   float: left;

@@ -1,74 +1,258 @@
 import React from "react";
 
 /**
- * Global paper texture + subtle stepped film grain overlay.
+ * Global paper texture + visible 7fps discrete film grain & subtle scratch flicker.
  * Strictly non-interactive and excluded from body text layers.
  */
 export function PaperGrainOverlay() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-40 overflow-hidden opacity-[0.065] mix-blend-multiply"
+      className="pointer-events-none fixed inset-0 z-40 overflow-hidden"
     >
+      {/* Static paper fiber layer */}
       <svg
-        className="film-grain-animate h-[108%] w-[108%] -ml-[4%] -mt-[4%]"
+        className="h-full w-full opacity-[0.11] mix-blend-multiply"
         xmlns="http://www.w3.org/2000/svg"
       >
-        <filter id="sgtx-paper-grain">
+        <filter id="sgtx-paper-fibers">
           <feTurbulence
             type="fractalNoise"
-            baseFrequency="0.82"
-            numOctaves="3"
+            baseFrequency="0.65"
+            numOctaves="4"
             stitchTiles="stitch"
           />
           <feColorMatrix type="saturate" values="0" />
         </filter>
-        <rect width="100%" height="100%" filter="url(#sgtx-paper-grain)" />
+        <rect width="100%" height="100%" filter="url(#sgtx-paper-fibers)" />
+      </svg>
+
+      {/* Animated 7fps stop-motion film grain */}
+      <svg
+        className="film-grain-animate absolute -left-[8%] -top-[8%] h-[116%] w-[116%] mix-blend-multiply"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <filter id="sgtx-film-grain">
+          <feTurbulence
+            type="turbulence"
+            baseFrequency="0.92"
+            numOctaves="2"
+            seed="7"
+            stitchTiles="stitch"
+          />
+          <feColorMatrix type="saturate" values="0" />
+          <feComponentTransfer>
+            <feFuncA type="discrete" tableValues="0 0 0.25 0.65" />
+          </feComponentTransfer>
+        </filter>
+        <rect width="100%" height="100%" filter="url(#sgtx-film-grain)" />
+      </svg>
+
+      {/* Subtle vintage reel scratches & dust speckles */}
+      <svg
+        className="film-scratch-animate absolute inset-0 h-full w-full"
+        viewBox="0 0 1200 800"
+        preserveAspectRatio="none"
+      >
+        <line x1="185" y1="0" x2="188" y2="800" stroke="#2E1B47" strokeWidth="0.7" opacity="0.22" />
+        <line x1="890" y1="0" x2="887" y2="800" stroke="#C82829" strokeWidth="0.6" opacity="0.18" />
+        <circle cx="320" cy="190" r="1.4" fill="#18141E" opacity="0.28" />
+        <circle cx="740" cy="520" r="1.2" fill="#6B4E9B" opacity="0.32" />
+        <circle cx="1010" cy="140" r="1.6" fill="#C82829" opacity="0.24" />
       </svg>
     </div>
   );
 }
 
 /**
- * Metallic foil-silver washi tape strip.
+ * 6fps Boiling Lines SVG hand-drawn border (3 slightly offset frames cycled via steps(1)).
+ * Gives authentic indie stop-motion animation life to frames and cards.
+ */
+export function BoilFrame({
+  stroke = "#18141E",
+  accentStroke = "#C82829",
+  className = "",
+}: {
+  stroke?: string;
+  accentStroke?: string;
+  className?: string;
+}) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 400 300"
+      preserveAspectRatio="none"
+      className={`pointer-events-none absolute inset-0 h-full w-full overflow-visible ${className}`}
+    >
+      {/* Frame 1 */}
+      <g className="boil-f1">
+        <path
+          d="M2,3 Q198,0 398,4 Q400,152 397,298 Q202,300 3,296 Q0,148 2,3 Z"
+          fill="none"
+          stroke={stroke}
+          strokeWidth="2.4"
+          vectorEffect="non-scaling-stroke"
+        />
+        <path
+          d="M7,8 L392,7 L393,292 L8,293 Z"
+          fill="none"
+          stroke={accentStroke}
+          strokeWidth="1.2"
+          strokeDasharray="10 6"
+          vectorEffect="non-scaling-stroke"
+        />
+      </g>
+      {/* Frame 2 */}
+      <g className="boil-f2">
+        <path
+          d="M4,1 Q204,4 396,2 Q398,149 399,296 Q196,298 1,298 Q3,153 4,1 Z"
+          fill="none"
+          stroke={stroke}
+          strokeWidth="2.4"
+          vectorEffect="non-scaling-stroke"
+        />
+        <path
+          d="M6,9 L394,6 L391,294 L7,291 Z"
+          fill="none"
+          stroke={accentStroke}
+          strokeWidth="1.2"
+          strokeDasharray="11 5"
+          vectorEffect="non-scaling-stroke"
+        />
+      </g>
+      {/* Frame 3 */}
+      <g className="boil-f3">
+        <path
+          d="M1,4 Q200,1 399,3 Q397,154 398,299 Q198,296 2,297 Q1,146 1,4 Z"
+          fill="none"
+          stroke={stroke}
+          strokeWidth="2.4"
+          vectorEffect="non-scaling-stroke"
+        />
+        <path
+          d="M8,6 L391,9 L394,291 L6,294 Z"
+          fill="none"
+          stroke={accentStroke}
+          strokeWidth="1.2"
+          strokeDasharray="9 7"
+          vectorEffect="non-scaling-stroke"
+        />
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * Metallic foil-silver washi tape strip with torn ends.
  */
 export function FoilTape({
   className = "",
   rotate = -3,
+  variant = "silver",
 }: {
   className?: string;
   rotate?: number;
+  variant?: "silver" | "crimson" | "purple";
 }) {
+  const variantCls =
+    variant === "crimson"
+      ? "bg-crimson-indie/85 text-paper-card"
+      : variant === "purple"
+        ? "bg-purple-dusk/85"
+        : "silver-sheen";
   return (
     <span
       aria-hidden="true"
       style={{ transform: `rotate(${rotate}deg)` }}
-      className={`silver-sheen pointer-events-none inline-block h-4 w-16 border border-ink-primary/40 opacity-90 shadow-sm ${className}`}
+      className={`torn-edge-a pointer-events-none inline-block h-4 w-16 border border-ink-primary/45 opacity-95 shadow-sm ${variantCls} ${className}`}
     />
   );
 }
 
 /**
- * Pavement "Crooked Rain, Crooked Rain" tribute double ink + rust border frame.
+ * Metallic silver paperclip accessory pinned onto collage cards.
+ */
+export function SilverPaperclip({
+  className = "",
+  rotate = -12,
+}: {
+  className?: string;
+  rotate?: number;
+}) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 36 80"
+      style={{ transform: `rotate(${rotate}deg)` }}
+      className={`pointer-events-none h-12 w-6 drop-shadow-[1px_2px_0_rgba(24,20,30,0.45)] ${className}`}
+    >
+      <path
+        d="M12,18 L12,58 C12,68 26,68 26,58 L26,14 C26,4 8,4 8,14 L8,54"
+        fill="none"
+        stroke="#18141E"
+        strokeWidth="5.2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M12,18 L12,58 C12,68 26,68 26,58 L26,14 C26,4 8,4 8,14 L8,54"
+        fill="none"
+        stroke="#E4E7EE"
+        strokeWidth="2.8"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+/**
+ * Crimson indie wax seal stamp for letters, secret entries, and club highlights.
+ */
+export function WaxSeal({
+  label = "X",
+  className = "",
+}: {
+  label?: string;
+  className?: string;
+}) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-ink-primary bg-crimson-indie font-display text-sm font-bold text-paper-card shadow-[2px_2px_0_#18141E] ${className}`}
+    >
+      <span className="flex h-6 w-6 items-center justify-center rounded-full border border-paper-card/60">
+        {label}
+      </span>
+    </span>
+  );
+}
+
+/**
+ * Pavement "Crooked Rain, Crooked Rain" tribute double ink + crimson-rust border frame.
  */
 export function PavementFrame({
   children,
   className = "",
   rustAccent = true,
+  boiling = false,
 }: {
   children: React.ReactNode;
   className?: string;
   rustAccent?: boolean;
+  boiling?: boolean;
 }) {
   return (
     <div
       className={`relative border-2 border-ink-primary bg-paper-card collage-shadow-soft ${className}`}
     >
-      {rustAccent && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-[4px] border border-dashed border-pavement-rust/75"
-        />
+      {boiling ? (
+        <BoilFrame />
+      ) : (
+        rustAccent && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-[4px] border border-dashed border-crimson-indie/75"
+          />
+        )
       )}
       <div className="relative z-10">{children}</div>
     </div>
@@ -87,7 +271,7 @@ export function CorrugatedMat({
 }) {
   return (
     <div
-      className={`corrugated-mat relative p-2.5 border-2 border-ink-primary collage-shadow ${className}`}
+      className={`corrugated-mat relative border-2 border-ink-primary p-2.5 collage-shadow ${className}`}
     >
       <div className="relative border border-ink-primary bg-paper-card">
         {children}
@@ -97,41 +281,57 @@ export function CorrugatedMat({
 }
 
 /**
- * Hand-cut / torn paper collage card with optional top foil tape and slight tilt.
+ * Real torn-edge collage card with irregular SVG clip-path and drop-shadow wrapper.
  */
 export function TornPaperCard({
   children,
   className = "",
+  innerClassName = "bg-paper-card",
   tilt = 0,
+  edge = "a",
   withTape = true,
+  tapeVariant = "silver",
   interactive = false,
+  boiling = false,
 }: {
   children: React.ReactNode;
   className?: string;
+  innerClassName?: string;
   tilt?: number;
+  edge?: "a" | "b";
   withTape?: boolean;
+  tapeVariant?: "silver" | "crimson" | "purple";
   interactive?: boolean;
+  boiling?: boolean;
 }) {
   return (
     <div
       style={tilt !== 0 ? { transform: `rotate(${tilt}deg)` } : undefined}
-      className={`relative border-2 border-ink-primary bg-paper-card collage-shadow ${
+      className={`relative torn-drop-shadow ${
         interactive ? "collage-card-hover" : ""
       } ${className}`}
     >
+      <div
+        className={`relative ${
+          edge === "a" ? "torn-edge-a" : "torn-edge-b"
+        } ${innerClassName}`}
+      >
+        {boiling && <BoilFrame />}
+        <div className="relative z-10">{children}</div>
+      </div>
       {withTape && (
         <FoilTape
+          variant={tapeVariant}
           rotate={tilt >= 0 ? -4 : 3}
-          className="absolute -top-2 left-1/2 -translate-x-1/2"
+          className="absolute -top-2 left-1/2 z-20 -translate-x-1/2"
         />
       )}
-      {children}
     </div>
   );
 }
 
 /**
- * Rubber-stamp pill / rectangular seal (e.g. "请勿保持整齐", circle visibility tags).
+ * Rubber-stamp pill / rectangular seal.
  */
 export function StampBadge({
   children,
@@ -139,13 +339,14 @@ export function StampBadge({
   className = "",
 }: {
   children: React.ReactNode;
-  tone?: "purple" | "silver" | "rust" | "olive" | "ink";
+  tone?: "purple" | "silver" | "rust" | "crimson" | "olive" | "ink";
   className?: string;
 }) {
   const toneStyles: Record<string, string> = {
-    purple: "border-purple-plum text-purple-plum bg-purple-mist/60",
+    purple: "border-purple-plum text-purple-plum bg-purple-mist/75",
     silver: "border-ink-primary text-ink-primary silver-sheen",
-    rust: "border-pavement-rust text-pavement-rust bg-paper-card/85",
+    rust: "border-pavement-rust text-pavement-rust bg-paper-card/90",
+    crimson: "border-ink-primary text-paper-card bg-crimson-indie",
     olive: "border-tape-olive text-ink-primary bg-tape-olive/20",
     ink: "border-ink-primary text-ink-primary bg-paper-aged",
   };
@@ -161,7 +362,7 @@ export function StampBadge({
 }
 
 /**
- * Hand-written typewriter margin note (e.g. Pavement margin scribbles).
+ * Hand-written typewriter margin note.
  */
 export function MarginScribble({
   children,

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LogIn, LogOut, KeyRound, Sparkles, X } from "lucide-react";
@@ -24,6 +25,11 @@ export function TopRightAuthBar({
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -88,21 +94,23 @@ export function TopRightAuthBar({
             type="button"
             onClick={() => setOpen(true)}
             data-testid="top-right-login-btn"
-            className="collage-card-hover inline-flex items-center gap-1.5 border-2 border-ink-primary bg-paper-card px-3 py-1.5 font-mono text-xs tracking-wider text-ink-primary shadow-[3px_3px_0_#6B5B95]"
+            className="collage-card-hover inline-flex items-center gap-1.5 border-2 border-ink-primary bg-paper-card px-3 py-1.5 font-mono text-xs tracking-wider text-ink-primary shadow-[3px_3px_0_#C82829]"
           >
-            <LogIn className="h-3.5 w-3.5 text-purple-smoked" />
+            <LogIn className="h-3.5 w-3.5 text-crimson-indie" />
             <span>俱乐部通行证 / 登录</span>
           </button>
         )}
       </div>
 
-      {open && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-purple-plum/45 p-4 backdrop-blur-[2px]"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="login-modal-title"
-        >
+      {open &&
+        mounted &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[70] flex items-center justify-center bg-purple-plum/45 p-4 backdrop-blur-[2px]"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="login-modal-title"
+          >
           <div className="relative w-full max-w-md border-2 border-ink-primary bg-paper-card p-6 collage-shadow">
             <FoilTape
               rotate={-3}
@@ -190,8 +198,9 @@ export function TopRightAuthBar({
               </form>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </>
   );
 }

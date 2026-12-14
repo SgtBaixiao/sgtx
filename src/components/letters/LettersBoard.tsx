@@ -9,6 +9,8 @@ import {
   MarginScribble,
   PavementFrame,
   StampBadge,
+  TornPaperCard,
+  WaxSeal,
 } from "@/components/collage/CollagePrimitives";
 
 export function LettersBoard({
@@ -67,17 +69,19 @@ export function LettersBoard({
     <div className="grid gap-8 lg:grid-cols-12">
       {/* Left: Vintage Stationery Form */}
       <div className="lg:col-span-5">
-        <PavementFrame className="p-6 sm:p-7">
+        <PavementFrame boiling className="p-6 sm:p-7">
           <FoilTape
+            variant="crimson"
             rotate={-3}
-            className="absolute -top-2.5 left-1/2 -translate-x-1/2"
+            className="absolute -top-2.5 left-1/2 z-20 -translate-x-1/2"
           />
+          <WaxSeal label="✉" className="absolute -right-3 -top-3 z-20" />
           <div className="flex items-center justify-between">
             <StampBadge tone="purple">
               <Mail className="h-3 w-3" />
               <span>寄信信纸</span>
             </StampBadge>
-            <MarginScribble>postbox · 05</MarginScribble>
+            <MarginScribble className="mr-8">postbox · 05</MarginScribble>
           </div>
 
           <h2 className="mt-3 font-display text-3xl text-purple-plum">
@@ -200,23 +204,18 @@ export function LettersBoard({
         ) : (
           <div className="space-y-5">
             {initialPublicLetters.map((letter, idx) => (
-              <div
+              <TornPaperCard
                 key={letter.id}
-                style={{
-                  transform:
-                    idx % 2 === 0 ? "rotate(-0.4deg)" : "rotate(0.4deg)",
-                }}
-                className="relative border-2 border-ink-primary bg-paper-card p-5 collage-shadow"
+                tilt={idx % 2 === 0 ? -0.5 : 0.5}
+                edge={idx % 2 === 0 ? "a" : "b"}
+                tapeVariant={idx % 2 === 0 ? "silver" : "crimson"}
+                innerClassName="bg-paper-card p-5"
               >
-                <FoilTape
-                  rotate={idx % 2 === 0 ? -3 : 3}
-                  className="absolute -top-2 right-6"
-                />
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-display text-xl text-purple-plum">
                     From: {letter.senderName}
                   </span>
-                  <span className="font-mono text-[11px] text-ink-muted">
+                  <span className="font-mono text-[11px] text-crimson-indie">
                     {new Date(letter.createdAt).toLocaleDateString("zh-CN")}
                   </span>
                 </div>
@@ -226,8 +225,8 @@ export function LettersBoard({
                 </p>
 
                 {letter.ownerReply && (
-                  <div className="mt-4 border-l-2 border-pavement-rust bg-purple-mist/60 p-3.5">
-                    <p className="font-mono text-[11px] text-pavement-rust">
+                  <div className="mt-4 border-l-4 border-crimson-indie bg-purple-mist/70 p-3.5">
+                    <p className="font-mono text-[11px] text-crimson-indie">
                       SgtX 的回信：
                     </p>
                     <p className="mt-1 whitespace-pre-wrap font-editorial text-sm leading-relaxed text-purple-plum">
@@ -235,7 +234,7 @@ export function LettersBoard({
                     </p>
                   </div>
                 )}
-              </div>
+              </TornPaperCard>
             ))}
           </div>
         )}

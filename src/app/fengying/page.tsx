@@ -4,9 +4,11 @@ import { getViewerFromCookies } from "@/lib/http-auth";
 import { listVisibleAlbums } from "@/modules/albums";
 import { SiteHeader } from "@/components/collage/SiteHeader";
 import {
+  BoilFrame,
   CorrugatedMat,
   FoilTape,
   MarginScribble,
+  SilverPaperclip,
   StampBadge,
 } from "@/components/collage/CollagePrimitives";
 
@@ -78,11 +80,19 @@ export default async function FengyingListPage() {
               >
                 <CorrugatedMat>
                   <div className="relative p-3">
+                    <BoilFrame stroke="#18141E" accentStroke="#C82829" />
                     <FoilTape
+                      variant={idx % 2 === 0 ? "silver" : "crimson"}
                       rotate={idx % 2 === 0 ? -4 : 4}
-                      className="absolute -top-4 left-1/2 -translate-x-1/2"
+                      className="absolute -top-4 left-1/2 z-20 -translate-x-1/2"
                     />
-                    <div className="aspect-[4/3] overflow-hidden border border-ink-primary bg-paper-aged">
+                    {idx % 2 === 0 && (
+                      <SilverPaperclip
+                        rotate={-10}
+                        className="absolute -right-2 -top-6 z-20"
+                      />
+                    )}
+                    <div className="relative z-10 aspect-[4/3] overflow-hidden border border-ink-primary bg-paper-aged">
                       {album.coverMediaAssetId ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img

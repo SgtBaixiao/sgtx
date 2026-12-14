@@ -4,9 +4,10 @@ import { getViewerFromCookies } from "@/lib/http-auth";
 import { listVisibleArticles } from "@/modules/articles";
 import { SiteHeader } from "@/components/collage/SiteHeader";
 import {
-  FoilTape,
   MarginScribble,
+  SilverPaperclip,
   StampBadge,
+  TornPaperCard,
 } from "@/components/collage/CollagePrimitives";
 
 export const dynamic = "force-dynamic";
@@ -56,47 +57,54 @@ export default async function ArticlesListPage() {
             </p>
           </div>
         ) : (
-          <div className="grid gap-6">
+          <div className="grid gap-7">
             {items.map((article, idx) => (
               <Link
                 key={article.id}
                 href={`/articles/${encodeURIComponent(article.slug)}`}
-                style={{
-                  transform:
-                    idx % 2 === 0 ? "rotate(-0.4deg)" : "rotate(0.4deg)",
-                }}
-                className="collage-card-hover relative block border-2 border-ink-primary bg-paper-card p-6 collage-shadow"
+                className="block"
               >
-                <FoilTape
-                  rotate={idx % 2 === 0 ? -3 : 3}
-                  className="absolute -top-2 right-8"
-                />
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs text-ink-muted">
-                    {new Date(
-                      article.publishedAt ?? article.createdAt
-                    ).toLocaleDateString("zh-CN")}
-                  </span>
-                  {article.visibility !== "public" && (
-                    <StampBadge
-                      tone={
-                        article.visibility === "private" ? "rust" : "purple"
-                      }
-                    >
-                      {article.visibility === "private"
-                        ? "仅站主"
-                        : "圈层限定"}
-                    </StampBadge>
+                <TornPaperCard
+                  tilt={idx % 2 === 0 ? -0.7 : 0.7}
+                  edge={idx % 2 === 0 ? "a" : "b"}
+                  interactive
+                  boiling
+                  tapeVariant={idx % 2 === 0 ? "crimson" : "silver"}
+                  innerClassName="bg-paper-card p-6 sm:p-7"
+                >
+                  {idx === 0 && (
+                    <SilverPaperclip
+                      rotate={12}
+                      className="absolute -top-5 right-6 z-20"
+                    />
                   )}
-                </div>
-                <h2 className="mt-2 font-display text-3xl text-purple-plum">
-                  {article.title}
-                </h2>
-                {article.excerpt && (
-                  <p className="mt-2 font-editorial text-sm leading-relaxed text-ink-muted">
-                    {article.excerpt}
-                  </p>
-                )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-xs text-crimson-indie">
+                      {new Date(
+                        article.publishedAt ?? article.createdAt
+                      ).toLocaleDateString("zh-CN")}
+                    </span>
+                    {article.visibility !== "public" && (
+                      <StampBadge
+                        tone={
+                          article.visibility === "private" ? "crimson" : "purple"
+                        }
+                      >
+                        {article.visibility === "private"
+                          ? "仅站主"
+                          : "圈层限定"}
+                      </StampBadge>
+                    )}
+                  </div>
+                  <h2 className="mt-2 font-display text-3xl text-purple-plum">
+                    {article.title}
+                  </h2>
+                  {article.excerpt && (
+                    <p className="mt-2 font-editorial text-sm leading-relaxed text-ink-muted">
+                      {article.excerpt}
+                    </p>
+                  )}
+                </TornPaperCard>
               </Link>
             ))}
           </div>

@@ -13,6 +13,7 @@ const config: Config = {
           base: "var(--paper-base)",
           aged: "var(--paper-aged)",
           card: "var(--paper-card)",
+          kraft: "var(--paper-kraft)",
         },
         ink: {
           primary: "var(--ink-primary)",
@@ -27,6 +28,9 @@ const config: Config = {
         silver: {
           foil: "var(--silver-foil)",
           pewter: "var(--silver-pewter)",
+        },
+        crimson: {
+          indie: "var(--crimson-indie)",
         },
         pavement: {
           rust: "var(--pavement-rust)",

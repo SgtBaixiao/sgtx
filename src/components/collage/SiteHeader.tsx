@@ -17,16 +17,16 @@ export function SiteHeader({
           className="group inline-flex items-baseline gap-2.5"
         >
           <span className="inline-flex items-center gap-0.5 font-display text-2xl font-bold tracking-tight">
-            <span className="inline-block -rotate-3 border border-ink-primary bg-purple-smoked px-1.5 py-0.5 text-paper-card">
+            <span className="inline-block -rotate-3 border border-ink-primary bg-purple-plum px-1.5 py-0.5 text-paper-card">
               S
             </span>
             <span className="inline-block rotate-2 border border-ink-primary bg-paper-card px-1.5 py-0.5 text-ink-primary">
               g
             </span>
-            <span className="inline-block -rotate-2 border border-ink-primary bg-pavement-rust px-1.5 py-0.5 text-paper-card">
+            <span className="inline-block -rotate-2 border border-ink-primary bg-crimson-indie px-1.5 py-0.5 text-paper-card">
               t
             </span>
-            <span className="inline-block rotate-3 border border-ink-primary silver-sheen px-1.5 py-0.5 text-ink-primary">
+            <span className="inline-block rotate-3 border border-ink-primary silver-sheen px-1.5 py-0.5 text-purple-plum">
               X
             </span>
           </span>

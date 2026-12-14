@@ -74,6 +74,7 @@ export function NotionBlockEditor({
 }) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const editorContainerRef = useRef<HTMLDivElement | null>(null);
 
   const [articleId, setArticleId] = useState<string | undefined>(
     initialArticle?.id
@@ -100,6 +101,10 @@ export function NotionBlockEditor({
   const [slashOpen, setSlashOpen] = useState(false);
   const [slashFilter, setSlashFilter] = useState("");
   const [slashIndex, setSlashIndex] = useState(0);
+  const [slashPos, setSlashPos] = useState<{ top: number; left: number }>({
+    top: 32,
+    left: 8,
+  });
 
   async function uploadImageFile(file: File): Promise<string | null> {
     setUploading(true);
@@ -181,6 +186,23 @@ export function NotionBlockEditor({
       );
       const match = textBefore.match(/(?:^|\s|\n)\/([a-zA-Z0-9\u4e00-\u9fa5]*)$/);
       if (match) {
+        try {
+          const coords = ed.view.coordsAtPos(from);
+          const containerRect = editorContainerRef.current?.getBoundingClientRect();
+          if (containerRect) {
+            const top = Math.max(8, coords.bottom - containerRect.top + 6);
+            const left = Math.max(
+              4,
+              Math.min(
+                coords.left - containerRect.left,
+                Math.max(4, containerRect.width - 270)
+              )
+            );
+            setSlashPos({ top, left });
+          }
+        } catch {
+          // keep fallback coordinates
+        }
         setSlashOpen(true);
         setSlashFilter(match[1] ?? "");
         setSlashIndex(0);
@@ -587,11 +609,15 @@ export function NotionBlockEditor({
             </p>
           )}
 
-          <div className="relative">
+          <div ref={editorContainerRef} className="relative">
             <EditorContent editor={editor} />
 
             {slashOpen && filteredCommands.length > 0 && (
-              <div className="absolute left-2 top-8 z-30 w-64 border-2 border-ink-primary bg-paper-card p-1.5 collage-shadow">
+              <div
+                data-testid="slash-command-menu"
+                style={{ top: `${slashPos.top}px`, left: `${slashPos.left}px` }}
+                className="absolute z-30 w-64 border-2 border-ink-primary bg-paper-card p-1.5 collage-shadow"
+              >
                 <p className="px-2 py-1 font-mono text-[10px] uppercase text-ink-muted">
                   插入内容块 · /
                 </p>

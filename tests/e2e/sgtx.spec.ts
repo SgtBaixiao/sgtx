@@ -6,13 +6,35 @@ test.describe.serial("SgtX Full E2E Multi-Role Journeys", () => {
   test("1. Visitor opens Gatefold Door, browses public collage & Fengying, triggers Paper Ball decoy, submits Letter & moderated Comment, and gets 404 on restricted resources", async ({
     page,
   }) => {
+    const consoleErrors: string[] = [];
+    page.on("console", (msg) => {
+      if (msg.type() === "error") {
+        consoleErrors.push(msg.text());
+      }
+    });
+
     await page.goto("/");
 
     // Gatefold door visible on first visit
     const door = page.getByTestId("gatefold-open-btn");
     await expect(door).toBeVisible();
+
+    // Small incomplete drag (<85px) must snap back without opening
+    const box = await door.boundingBox();
+    if (box) {
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width / 2 + 25, box.y + box.height / 2, { steps: 3 });
+      await page.mouse.up();
+      await expect(page.getByTestId("gatefold-door")).toBeVisible();
+    }
+
+    // Full click opens gatefold cleanly
     await door.click();
     await expect(page.getByTestId("gatefold-door")).toHaveCount(0);
+
+    // Zero 404/console errors on initial load (including favicon/icon)
+    expect(consoleErrors).toEqual([]);
 
     // Main canvas visible with fixed SgtX + Sgt.X 孤心俱乐部
     await expect(page.getByText("Sgt.X 孤心俱乐部")).toBeVisible();
@@ -92,7 +114,9 @@ test.describe.serial("SgtX Full E2E Multi-Role Journeys", () => {
 
     await expect(page.getByRole("link", { name: "工作台" })).toBeVisible();
     await page.getByRole("link", { name: "工作台" }).click();
-    await expect(page.getByText("俱乐部后台工作桌")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "俱乐部后台工作桌" })
+    ).toBeVisible();
 
     // Approve pending visitor comment
     await page.getByRole("link", { name: "评论审核" }).click();
@@ -117,12 +141,18 @@ test.describe.serial("SgtX Full E2E Multi-Role Journeys", () => {
     await page.goto("/letters");
     await expect(page.getByText("收到！祝你今晚听歌愉快。")).toBeVisible();
 
-    // Create new article in Notion-like block editor
+    // Create new article in Notion-like block editor + verify slash menu tracks cursor
     await page.goto("/studio/articles/new");
     await page
       .getByPlaceholder("在这里写下文章标题…")
       .fill("E2E 块编辑测试文章");
     await page.locator(".ProseMirror").click();
+    await page.keyboard.type("第一行\n第二行\n第三行\n第四行\n第五行\n/");
+    const slashMenu = page.getByTestId("slash-command-menu");
+    await expect(slashMenu).toBeVisible();
+    const menuBox = await slashMenu.boundingBox();
+    expect(menuBox && menuBox.y > 460).toBe(true);
+    await page.keyboard.press("Escape");
     await page.keyboard.type("这是在块式编辑器里写出的第一段正文。");
     await page.getByRole("button", { name: "发布文章" }).click();
     await expect(page.getByText("已发布并同步权限")).toBeVisible();
