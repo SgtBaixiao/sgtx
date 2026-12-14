@@ -5,11 +5,8 @@ import { Mail, Send } from "lucide-react";
 import type { PublicLetterDto } from "@/modules/letters";
 import type { ClientViewer } from "@/components/auth/TopRightAuthBar";
 import {
-  FoilTape,
-  MarginScribble,
-  PavementFrame,
   StampBadge,
-  TornPaperCard,
+  VintageTicketStub,
   WaxSeal,
 } from "@/components/collage/CollagePrimitives";
 
@@ -24,7 +21,7 @@ export function LettersBoard({
   const [contact, setContact] = useState("");
   const [body, setBody] = useState("");
   const [allowPublic, setAllowPublic] = useState(true);
-  const [website, setWebsite] = useState(""); // honeypot
+  const [website, setWebsite] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -67,29 +64,25 @@ export function LettersBoard({
 
   return (
     <div className="grid gap-8 lg:grid-cols-12">
-      {/* Left: Vintage Stationery Form */}
+      {/* Left: Vintage Ticket Stationery Form */}
       <div className="lg:col-span-5">
-        <PavementFrame boiling className="p-6 sm:p-7">
-          <FoilTape
-            variant="crimson"
-            rotate={-3}
-            className="absolute -top-2.5 left-1/2 z-20 -translate-x-1/2"
-          />
-          <WaxSeal label="✉" className="absolute -right-3 -top-3 z-20" />
-          <div className="flex items-center justify-between">
+        <VintageTicketStub
+          serial="MAIL.05"
+          stubLabel="POST"
+          tone="paper"
+          boiling
+        >
+          <WaxSeal label="✉" className="absolute -right-2 -top-2 z-20" />
+          <div className="flex items-center gap-2">
             <StampBadge tone="purple">
               <Mail className="h-3 w-3" />
-              <span>寄信信纸</span>
+              <span>来信</span>
             </StampBadge>
-            <MarginScribble className="mr-8">postbox · 05</MarginScribble>
           </div>
 
-          <h2 className="mt-3 font-display text-3xl text-purple-plum">
-            写一封信给 SgtX
+          <h2 className="mt-3 font-display text-3xl font-bold text-purple-plum">
+            寄信给 SgtX
           </h2>
-          <p className="mt-1 font-typewriter text-xs text-ink-muted">
-            歌单推荐、生活碎片、或者半夜走神想到的一句话都可以。
-          </p>
 
           <form onSubmit={handleSubmit} className="mt-5 space-y-4">
             <input
@@ -119,7 +112,7 @@ export function LettersBoard({
 
             <div>
               <label className="mb-1 block font-mono text-xs text-ink-primary">
-                回信联系方式（仅站主可见，永远不会公开）
+                回信联系方式（仅站主可见）
               </label>
               <input
                 type="text"
@@ -154,7 +147,7 @@ export function LettersBoard({
                 className="mt-0.5"
               />
               <span>
-                允许站主审核后将这封信公开贴在「回信墙」（你的联系方式绝不会展示）
+                允许站主审核后公开展示在右侧回信墙（联系方式绝不展示）
               </span>
             </label>
 
@@ -172,47 +165,44 @@ export function LettersBoard({
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex w-full items-center justify-center gap-2 border-2 border-ink-primary bg-purple-smoked py-2.5 font-mono text-xs text-paper-card shadow-[3px_3px_0_#1C1A21] disabled:opacity-60"
+              className="inline-flex w-full items-center justify-center gap-2 border-2 border-ink-primary bg-purple-smoked py-2.5 font-mono text-xs font-bold text-paper-card shadow-[3px_3px_0_#18141E] disabled:opacity-60"
             >
               <Send className="h-3.5 w-3.5" />
               <span>{submitting ? "投递中..." : "封口投递"}</span>
             </button>
           </form>
-        </PavementFrame>
+        </VintageTicketStub>
       </div>
 
-      {/* Right: Public Letter Wall */}
+      {/* Right: Public Letter Wall Ticket Stubs */}
       <div className="space-y-5 lg:col-span-7">
-        <div className="flex items-end justify-between border-b border-dashed border-ink-primary/40 pb-2">
-          <div>
-            <MarginScribble>LETTER WALL · 公开回信墙</MarginScribble>
-            <h2 className="mt-1 font-display text-3xl text-purple-plum">
-              被贴在墙上的来信
-            </h2>
-          </div>
-          <span className="font-mono text-xs text-ink-muted">
-            共 {initialPublicLetters.length} 封
+        <div className="flex items-end justify-between border-b-2 border-ink-primary pb-2">
+          <h2 className="font-display text-3xl font-extrabold text-purple-plum">
+            回信墙
+          </h2>
+          <span className="font-mono text-xs font-bold text-crimson-indie">
+            {initialPublicLetters.length} LETTERS
           </span>
         </div>
 
         {initialPublicLetters.length === 0 ? (
-          <div className="border-2 border-dashed border-ink-primary/40 bg-paper-card p-10 text-center">
-            <p className="font-editorial text-sm text-ink-muted">
-              信箱墙上还空着，等第一封被允许公开的信。
+          <VintageTicketStub serial="EMPTY" stubLabel="WALL" tone="mist">
+            <p className="py-4 text-center font-editorial text-sm text-ink-muted">
+              暂无公开来信。
             </p>
-          </div>
+          </VintageTicketStub>
         ) : (
           <div className="space-y-5">
             {initialPublicLetters.map((letter, idx) => (
-              <TornPaperCard
+              <VintageTicketStub
                 key={letter.id}
-                tilt={idx % 2 === 0 ? -0.5 : 0.5}
-                edge={idx % 2 === 0 ? "a" : "b"}
-                tapeVariant={idx % 2 === 0 ? "silver" : "crimson"}
-                innerClassName="bg-paper-card p-5"
+                serial={`LTR.${String(idx + 1).padStart(2, "0")}`}
+                stubLabel="WALL"
+                tone={idx % 2 === 0 ? "paper" : "mist"}
+                tilt={idx % 2 === 0 ? -0.4 : 0.4}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-display text-xl text-purple-plum">
+                  <span className="font-display text-xl font-bold text-purple-plum">
                     From: {letter.senderName}
                   </span>
                   <span className="font-mono text-[11px] text-crimson-indie">
@@ -225,16 +215,16 @@ export function LettersBoard({
                 </p>
 
                 {letter.ownerReply && (
-                  <div className="mt-4 border-l-4 border-crimson-indie bg-purple-mist/70 p-3.5">
-                    <p className="font-mono text-[11px] text-crimson-indie">
-                      SgtX 的回信：
+                  <div className="mt-4 border-l-4 border-crimson-indie bg-paper-aged/75 p-3.5">
+                    <p className="font-mono text-[11px] font-bold text-crimson-indie">
+                      SgtX：
                     </p>
                     <p className="mt-1 whitespace-pre-wrap font-editorial text-sm leading-relaxed text-purple-plum">
                       {letter.ownerReply}
                     </p>
                   </div>
                 )}
-              </TornPaperCard>
+              </VintageTicketStub>
             ))}
           </div>
         )}

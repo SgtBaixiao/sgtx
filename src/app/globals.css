@@ -26,20 +26,20 @@
   --pavement-rust: #8e1c1d;
   --tape-olive: #7e8a68;
 
-  /* Self-hosted Font Families */
-  --font-instrument-serif: "Instrument Serif";
-  --font-noto-serif-sc: "Noto Serif SC";
-  --font-lxgw-wenkai: "LXGW WenKai";
-  --font-newsreader: "Newsreader";
-  --font-special-elite: "Special Elite";
-  --font-ibm-plex-mono: "IBM Plex Mono";
+  /* Self-hosted Indie Poster Font Families */
+  --font-poster-display: "Syne", "Noto Serif SC", "Noto Sans SC";
+  --font-poster-serif: "Fraunces", "Noto Serif SC";
+  --font-ui-body: "Bricolage Grotesque", "Noto Sans SC";
+  --font-ticket-mono: "Space Mono", "Noto Sans SC";
+  --font-prose-serif: "Fraunces", "Noto Serif SC";
 }
 
 html,
 body {
   background-color: var(--paper-base);
   color: var(--ink-primary);
-  font-family: var(--font-lxgw-wenkai), var(--font-newsreader), Georgia, serif;
+  font-family: var(--font-ui-body), system-ui, sans-serif;
+  font-synthesis: none;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -303,10 +303,58 @@ html.sgtx-door-opened [data-testid="gatefold-door"] {
   }
 }
 
+/* Vintage Ticket Stub die-cut notches (horizontal ticket with right stub) */
+.ticket-notches {
+  -webkit-mask-image:
+    radial-gradient(circle 10px at calc(100% - 76px) 0%, transparent 9px, #000 10px),
+    radial-gradient(circle 10px at calc(100% - 76px) 100%, transparent 9px, #000 10px);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(circle 10px at calc(100% - 76px) 0%, transparent 9px, #000 10px),
+    radial-gradient(circle 10px at calc(100% - 76px) 100%, transparent 9px, #000 10px);
+  mask-composite: intersect;
+}
+
+.ticket-notches-sm {
+  -webkit-mask-image:
+    radial-gradient(circle 8px at calc(100% - 58px) 0%, transparent 7px, #000 8px),
+    radial-gradient(circle 8px at calc(100% - 58px) 100%, transparent 7px, #000 8px);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(circle 8px at calc(100% - 58px) 0%, transparent 7px, #000 8px),
+    radial-gradient(circle 8px at calc(100% - 58px) 100%, transparent 7px, #000 8px);
+  mask-composite: intersect;
+}
+
+/* Pleated theater curtain vertical fabric folds */
+.curtain-pleats-purple {
+  background-color: #2e1b47;
+  background-image: repeating-linear-gradient(
+    90deg,
+    #1e1030 0px,
+    #4c3273 18px,
+    #6b4e9b 32px,
+    #2b1843 48px,
+    #180d28 60px
+  );
+}
+
+.curtain-pleats-crimson {
+  background-color: #8e1c1d;
+  background-image: repeating-linear-gradient(
+    90deg,
+    #5f1113 0px,
+    #a82224 18px,
+    #c82829 32px,
+    #741517 48px,
+    #4e0d0f 60px
+  );
+}
+
 /* Prose & Notion Block Editor readability — strictly ZERO jitter */
 .sgtx-prose {
-  font-family: var(--font-lxgw-wenkai), var(--font-newsreader), Georgia, serif;
-  font-size: 1.0625rem;
+  font-family: var(--font-ui-body), system-ui, sans-serif;
+  font-size: 1.05rem;
   line-height: 1.85;
   color: var(--ink-primary);
 }
@@ -314,9 +362,9 @@ html.sgtx-door-opened [data-testid="gatefold-door"] {
 .sgtx-prose h1,
 .sgtx-prose h2,
 .sgtx-prose h3 {
-  font-family: var(--font-instrument-serif), var(--font-noto-serif-sc), Georgia, serif;
+  font-family: var(--font-poster-display), "ZCOOL XiaoWei", sans-serif;
   color: var(--purple-plum);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 
 .sgtx-prose blockquote {
@@ -328,7 +376,7 @@ html.sgtx-door-opened [data-testid="gatefold-door"] {
 }
 
 .sgtx-prose code {
-  font-family: var(--font-ibm-plex-mono), monospace;
+  font-family: var(--font-ticket-mono), monospace;
   background: var(--purple-mist);
   color: var(--purple-plum);
   padding: 0.12rem 0.35rem;
@@ -337,7 +385,7 @@ html.sgtx-door-opened [data-testid="gatefold-door"] {
 }
 
 .sgtx-prose pre {
-  font-family: var(--font-ibm-plex-mono), monospace;
+  font-family: var(--font-ticket-mono), monospace;
   background: #221632;
   color: #faf5ea;
   padding: 1rem 1.25rem;

@@ -1,24 +1,25 @@
 import type { Metadata } from "next";
 
-import "@fontsource/instrument-serif/latin-400.css";
-import "@fontsource/instrument-serif/latin-400-italic.css";
-import "@fontsource/special-elite/latin-400.css";
-import "@fontsource/newsreader/latin-400.css";
-import "@fontsource/newsreader/latin-400-italic.css";
-import "@fontsource/newsreader/latin-600.css";
-import "@fontsource/ibm-plex-mono/latin-400.css";
-import "@fontsource/ibm-plex-mono/latin-500.css";
-import "@fontsource/noto-serif-sc/chinese-simplified-600.css";
+import "@fontsource/syne/latin-700.css";
+import "@fontsource/syne/latin-800.css";
+import "@fontsource/fraunces/latin-700.css";
+import "@fontsource/fraunces/latin-700-italic.css";
+import "@fontsource/bricolage-grotesque/latin-400.css";
+import "@fontsource/bricolage-grotesque/latin-600.css";
+import "@fontsource/space-mono/latin-400.css";
+import "@fontsource/space-mono/latin-700.css";
+import "@fontsource/noto-sans-sc/chinese-simplified-400.css";
+import "@fontsource/noto-sans-sc/chinese-simplified-500.css";
+import "@fontsource/noto-sans-sc/chinese-simplified-700.css";
 import "@fontsource/noto-serif-sc/chinese-simplified-700.css";
-import "lxgw-wenkai-webfont/lxgwwenkai-regular.css";
-import "lxgw-wenkai-webfont/lxgwwenkai-bold.css";
+import "@fontsource/noto-serif-sc/chinese-simplified-900.css";
 
 import "./globals.css";
 import { PaperGrainOverlay } from "@/components/collage/CollagePrimitives";
 
 export const metadata: Metadata = {
   title: "SgtX — Sgt.X 孤心俱乐部",
-  description: "a handmade place for stray thoughts · 紫银红拼贴与缝影里的下午。",
+  description: "Sgt.X 孤心俱乐部",
 };
 
 const GATEFOLD_BOOT_SCRIPT = `

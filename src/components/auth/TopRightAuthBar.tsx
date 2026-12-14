@@ -94,10 +94,10 @@ export function TopRightAuthBar({
             type="button"
             onClick={() => setOpen(true)}
             data-testid="top-right-login-btn"
-            className="collage-card-hover inline-flex items-center gap-1.5 border-2 border-ink-primary bg-paper-card px-3 py-1.5 font-mono text-xs tracking-wider text-ink-primary shadow-[3px_3px_0_#C82829]"
+            className="collage-card-hover inline-flex items-center gap-1.5 border-2 border-ink-primary bg-paper-card px-3 py-1.5 font-mono text-xs font-bold tracking-wider text-ink-primary shadow-[3px_3px_0_#C82829]"
           >
             <LogIn className="h-3.5 w-3.5 text-crimson-indie" />
-            <span>俱乐部通行证 / 登录</span>
+            <span>通行证 / 登录</span>
           </button>
         )}
       </div>

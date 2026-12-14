@@ -30,25 +30,25 @@
 
 > **对比度红线**：正文文字（`--ink-primary` on `--paper-base` / `--paper-card`）对比度 > 12:1；烟熏紫底白字（`#FAF7F0` on `#6B5B95`）对比度 > 5.7:1，满足 WCAG AA 阅读清晰度。
 
-### 1.2 Indie / Pinterest 风格中英文混排字体系统（全站自托管）
+### 1.2 Indie 海报风中英文混排字体系统（全站自托管）
 
-遵循 `ADR-0003`，所有字体采用开源可再分发（OFL）字体，经子集化后打包在 `public/fonts/`（纯静态字体资产，无敏感数据），通过 `next/font/local` 自托管加载，确保国内腾讯云服务器毫秒级稳定渲染：
+遵循 `ADR-0003`，彻底摒弃常规公式化楷体/标准黑体组合，采用开源可再分发（OFL）的独立艺术海报字库，经 `next/font` / `@fontsource` 子集化自托管加载：
 
 | 排版层级 | 中文字体 | 英文字体 | 气质定位与用途 |
 | --- | --- | --- | --- |
-| **Display / 剪报标题** | `汇文明朝体`（或 `Noto Serif SC` SemiBold/Bold） | `Instrument Serif` + `Playfair Display` | 报头 `SgtX` 剪报字、拼贴卡片标题、文章大标题，复古铅印书刊感 |
-| **Editorial Body / 长文正文** | `霞鹜文楷 (LXGW WenKai)` | `Newsreader` / `Lora` | 文章正文、Notion 块编辑器输入区、来信信纸正文，兼具柔和文艺感与长时间阅读舒适度 |
-| **Handwritten & Stamp / 手写批注** | `霞鹜文楷`（斜体/轻字重 + 字距微调） | `Special Elite`（复古打字机） | Pavement 风格旁白小注、邮戳印章、唱片短评、揉皱纸团彩蛋纸条 |
-| **Mono / 档案编号与代码** | 系统等宽回退 | `IBM Plex Mono` | 拼贴卡编号 `01`–`08`、时间戳、权限圈层标签、代码块、管理后台索引 |
+| **Poster Display / 海报大字** | `ZCOOL XiaoWei（站酷小薇体）` | `Syne (700/800)` | 报头 `SgtX`、剧场幕帘大字、票根主标题、页面核心 Title，具刀刻锐角与独立音乐海报张力 |
+| **Art Serif / 艺术弯钩衬线** | `ZCOOL XiaoWei` / `Noto Serif SC` | `Fraunces (700 Italic)` | 错落字母 `g`、副标斜体、展览号外排版 |
+| **Editorial & UI / 现代编辑正文** | `Noto Sans SC` | `Bricolage Grotesque` | 干净现代的 UI、文章阅读、Notion 块编辑器与后台文本 |
+| **Ticket & Stamp / 票根编号** | `Space Mono` + `Noto Sans SC` | `Space Mono (400/700)` | 复古票根序列号 `NO.01`、副券竖排文字、印章、代码块 |
 
 ### 1.3 致敬 Pavement《Crooked Rain, Crooked Rain》的拼贴 UI 原语
 
 所有页面复用一套可组合的拼贴视觉原语组件（Collage Primitives）：
 
-1. **双层手绘毛边框（`PavementFrame`）**：用细微不规则 SVG 路径或双层偏移实线（外层 `--ink-primary` 2px + 内侧局部铁锈红 `--pavement-rust` 断续描边）包裹核心画布、文章头图与灯箱。
-2. **斜纹瓦楞相框（`CorrugatedMat`）**：致敬专辑封面中围绕手部照片的黑白斜纹剪纸边框，用于「缝影」相册主卡、灯箱照片托底与 `ON THE TURNTABLE` 唱片封套。
-3. **撕纸毛边与锡箔胶带（`TornPaperCard` + `FoilTape`）**：采用 SVG `clip-path` / `mask` 模拟手工撕纸边缘，顶部斜贴半透明哑光锡箔银胶带，卡片带 `-1.8deg` ~ `+1.5deg` 轻微错落倾角（在编辑器正文区和后台表格中归零为 `0deg` 保证对齐与专注）。
-4. **拱形剪纸标题与手写批注（`ArchCutoutHeading` / `MarginScribble`）**：文章列表页头、「缝影」展厅头、来信头使用轻微错位剪报字母底片 + 旁边斜体手写小注（如 *luck on every frame* / *a handmade place for stray thoughts*）。
+1. **复古票根容器（`VintageTicketStub`）**：全站核心内容框（首页栏目、文章卡片、缝影相册卡、来信票据、`ON THE TURNTABLE`）严格按实体检票存根设计——左右半圆冲切缺口、虚线撕裂齿孔、副券存根竖排编号与条形码。
+2. **双层手绘毛边框与 6fps 沸腾描边（`PavementFrame` / `BoilFrame`）**：致敬 Pavement 封面的不规则手绘墨黑与绯红双层边框，3 帧离散跳帧循环。
+3. **剧场褶皱布帘（`GatefoldDoor`）+ 互动「雨」字物理系统（`InteractiveRainChar`）**：拉开紫银红垂坠幕帘后，首页出现随机漂浮的矢量海报「雨」字；点击时 4 颗雨点变随机蓝坠落并在卡片上边缘/底边碎裂打落；长按可自由拖动并持续慢落蓝雨。
+4. **极简去冗余文案**：移除一切装饰性煽情口号，首页仅留核心标识 **`SgtX`** / **`Sgt.X 孤心俱乐部`** 与票根栏目号/标题。
 5. **全局纸张肌理与 6fps 定格 Boiling Lines 动效（`PaperGrainOverlay` / `BoilFrame`）**：
    - 全局 `pointer-events: none` 叠加层：高纹理 SVG `feTurbulence` 纸纤维 + 7fps 离散胶片颗粒与偶发灰尘划痕闪烁（保证肉眼明显可感）。
    - **6fps Boiling Lines 描边沸腾**：关键拼贴卡片、拉门主卡、手绘涂鸦与揉皱纸团由 3 帧微错位手绘 SVG 边框以 `steps(1, end)` 在 6fps 下循环跳帧，呈现正宗手工定格拼贴动画质感；Hover 时采用 3 帧离散掀纸跃迁。

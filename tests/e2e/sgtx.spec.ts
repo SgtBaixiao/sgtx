@@ -40,6 +40,37 @@ test.describe.serial("SgtX Full E2E Multi-Role Journeys", () => {
     await expect(page.getByText("Sgt.X 孤心俱乐部")).toBeVisible();
     await expect(page.getByText("缝影", { exact: true })).toBeVisible();
 
+    // Interactive Rain 「雨」 appears after curtain opens
+    const rainChar = page.getByTestId("interactive-rain-char");
+    await expect(rainChar).toBeVisible();
+    const rainBoxBefore = await rainChar.boundingBox();
+    expect(rainBoxBefore).not.toBeNull();
+    if (rainBoxBefore) {
+      // Short click drops blue raindrops
+      await page.mouse.click(
+        rainBoxBefore.x + rainBoxBefore.width / 2,
+        rainBoxBefore.y + rainBoxBefore.height / 2
+      );
+      await page.waitForTimeout(150);
+
+      // Long press (>220ms) + drag moves 「雨」 cleanly
+      const rainBoxMid = (await rainChar.boundingBox()) ?? rainBoxBefore;
+      await page.mouse.move(
+        rainBoxMid.x + rainBoxMid.width / 2,
+        rainBoxMid.y + rainBoxMid.height / 2
+      );
+      await page.mouse.down();
+      await page.waitForTimeout(280);
+      await page.mouse.move(
+        rainBoxMid.x + 120,
+        rainBoxMid.y + 80,
+        { steps: 5 }
+      );
+      await page.mouse.up();
+      const rainBoxAfter = await rainChar.boundingBox();
+      expect(rainBoxAfter && Math.abs(rainBoxAfter.x - rainBoxMid.x) > 40).toBe(true);
+    }
+
     // Reload in same session skips gatefold door
     await page.reload();
     await expect(page.getByTestId("gatefold-open-btn")).toHaveCount(0);

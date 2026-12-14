@@ -6,17 +6,15 @@ import { useRouter } from "next/navigation";
 import { DoorOpen, X } from "lucide-react";
 import { TopRightAuthBar, type ClientViewer } from "@/components/auth/TopRightAuthBar";
 import {
-  BoilFrame,
-  CorrugatedMat,
   FoilTape,
-  MarginScribble,
   PavementFrame,
   SilverPaperclip,
-  StampBadge,
   TornPaperCard,
+  VintageTicketStub,
   WaxSeal,
 } from "@/components/collage/CollagePrimitives";
 import { GatefoldDoor } from "@/components/home/GatefoldDoor";
+import { InteractiveRainChar } from "@/components/home/InteractiveRainChar";
 import type { TurntableSlotDto } from "@/modules/turntable";
 
 const GATEFOLD_SESSION_KEY = "sgtx_gatefold_opened_v1";
@@ -91,9 +89,9 @@ export function HomeCollageCanvas({
           return;
         }
       }
-      setPaperNote("一张揉皱的草稿纸，上面只有被划掉的半句歌词。");
+      setPaperNote("一张揉皱的草稿纸。");
     } catch {
-      setPaperNote("一张揉皱的草稿纸，上面只有被划掉的半句歌词。");
+      setPaperNote("一张揉皱的草稿纸。");
     } finally {
       setKnocking(false);
     }
@@ -107,6 +105,9 @@ export function HomeCollageCanvas({
         onOpen={handleDoorOpened}
       />
 
+      {/* Interactive Rain Character 「雨」 appears once curtain opens */}
+      <InteractiveRainChar active={doorOpen} />
+
       <div className="relative mx-auto min-h-screen max-w-6xl overflow-x-clip px-4 pb-20 pt-5 sm:px-8">
         {/* Pavement Crooked Rain outer crimson + ink hand-ruled margins */}
         <div
@@ -118,7 +119,7 @@ export function HomeCollageCanvas({
           className="pointer-events-none fixed inset-3 z-0 hidden border border-dashed border-crimson-indie/35 sm:block"
         />
 
-        {/* Top Bar: Re-watch Gatefold + Right-Top Auth Entry */}
+        {/* Top Bar: Re-watch Curtain + Right-Top Auth Entry */}
         <div className="relative z-20 flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
@@ -126,54 +127,72 @@ export function HomeCollageCanvas({
             className="collage-card-hover inline-flex items-center gap-1.5 border-2 border-ink-primary bg-paper-card px-2.5 py-1 font-mono text-[11px] text-ink-primary shadow-[2px_2px_0_#C82829] hover:text-crimson-indie"
           >
             <DoorOpen className="h-3.5 w-3.5 text-crimson-indie" />
-            <span>重看拉门</span>
+            <span>重看帘幕</span>
           </button>
 
           <TopRightAuthBar viewer={viewer} />
         </div>
 
-        {/* Masthead: Layered Vellum + Cutout "SgtX" + Crimson Wax/Doodles */}
-        <section className="relative mt-5 border-b-2 border-dotted border-ink-primary/65 pb-7">
+        {/* ============================================================
+            Poster-Style Asymmetric Masthead: Fixed "SgtX" + "Sgt.X 孤心俱乐部"
+            ============================================================ */}
+        <section className="relative mt-6 border-b-2 border-ink-primary/80 pb-8">
           <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
             <div className="relative">
-              {/* Translucent vellum backing scrap */}
+              {/* Halftone & Vellum poster backing layers */}
               <div
                 aria-hidden="true"
-                style={{ transform: "rotate(-1.8deg)" }}
-                className="vellum-scrap absolute -left-3 -top-2 h-24 w-72 sm:h-32 sm:w-96"
+                style={{ transform: "rotate(-2.5deg)" }}
+                className="vellum-scrap halftone-dots-purple absolute -left-4 top-2 h-28 w-80 sm:h-36 sm:w-[440px]"
+              />
+              <div
+                aria-hidden="true"
+                style={{ transform: "rotate(2deg)" }}
+                className="absolute left-24 top-0 h-16 w-48 bg-crimson-indie/20 sm:left-36 sm:h-24 sm:w-64"
               />
 
-              {/* Cutout Ransom-Note Masthead — STRICTLY preserves "SgtX" */}
-              <div className="relative z-10 flex flex-wrap items-center gap-1.5 sm:gap-2.5">
+              {/* Monumental Asymmetric Poster Typography — STRICTLY "SgtX" */}
+              <div className="relative z-10 flex items-baseline select-none">
                 <span
-                  style={{ transform: "rotate(-4deg)" }}
-                  className="collage-boil torn-edge-a inline-flex h-16 w-14 items-center justify-center border-2 border-ink-primary bg-purple-plum font-display text-5xl font-bold text-paper-card collage-shadow sm:h-24 sm:w-20 sm:text-7xl"
+                  style={{ transform: "rotate(-7deg)" }}
+                  className="collage-boil inline-block border-2 border-ink-primary bg-purple-plum px-3.5 py-1 font-display text-6xl font-extrabold leading-none text-paper-card shadow-[5px_5px_0_#C82829] sm:px-5 sm:text-[7.2rem]"
                 >
                   S
                 </span>
                 <span
-                  style={{ transform: "rotate(2.5deg)" }}
-                  className="collage-boil torn-edge-b inline-flex h-16 w-14 items-center justify-center border-2 border-ink-primary bg-paper-card font-display text-5xl font-bold text-ink-primary collage-shadow sm:h-24 sm:w-20 sm:text-7xl"
+                  style={{ transform: "translate(-10px, 14px) rotate(4deg)" }}
+                  className="collage-boil silver-sheen inline-block border-2 border-ink-primary px-3 py-0.5 font-poster text-5xl font-bold italic leading-none text-ink-primary shadow-[4px_4px_0_#18141E] sm:px-4 sm:text-[5.5rem]"
                 >
                   g
                 </span>
                 <span
-                  style={{ transform: "rotate(-3deg)" }}
-                  className="collage-boil torn-edge-a inline-flex h-16 w-14 items-center justify-center border-2 border-ink-primary bg-crimson-indie font-display text-5xl font-bold text-paper-card collage-shadow sm:h-24 sm:w-20 sm:text-7xl"
+                  style={{ transform: "translate(-14px, -12px) rotate(-3deg)" }}
+                  className="collage-boil relative inline-block border-2 border-ink-primary bg-crimson-indie px-3 py-1 font-display text-6xl font-extrabold leading-none text-paper-card shadow-[5px_5px_0_#18141E] sm:px-4 sm:text-[6.8rem]"
                 >
+                  <SilverPaperclip
+                    rotate={14}
+                    className="absolute -right-3 -top-7 h-10 w-5"
+                  />
                   t
                 </span>
                 <span
-                  style={{ transform: "rotate(3.5deg)" }}
-                  className="collage-boil silver-sheen torn-edge-b inline-flex h-16 w-14 items-center justify-center border-2 border-ink-primary font-display text-5xl font-bold text-purple-plum collage-shadow sm:h-24 sm:w-20 sm:text-7xl"
+                  style={{ transform: "translate(-10px, 6px) rotate(6deg)" }}
+                  className="collage-boil relative inline-block border-2 border-ink-primary bg-paper-card px-4 py-1 font-display text-7xl font-extrabold leading-none text-purple-plum shadow-[6px_6px_0_#C82829] sm:px-6 sm:text-[8.5rem]"
                 >
                   X
+                  {/* Registration crosshair */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute -right-3 -top-3 flex h-5 w-5 items-center justify-center rounded-full border border-crimson-indie bg-paper-card font-mono text-[10px] text-crimson-indie"
+                  >
+                    +
+                  </span>
                 </span>
 
                 {/* 6fps Watching Eye Doodle */}
                 <svg
                   viewBox="0 0 116 60"
-                  className="sticker-twitch ml-2 hidden h-12 w-24 sm:inline-block"
+                  className="sticker-twitch ml-3 hidden h-12 w-24 sm:inline-block"
                   aria-hidden="true"
                 >
                   <path
@@ -196,272 +215,207 @@ export function HomeCollageCanvas({
                 </svg>
               </div>
 
-              <div className="relative z-10 mt-4 flex flex-wrap items-center gap-3">
-                <p className="font-display text-2xl tracking-wide text-ink-primary sm:text-3xl">
+              <div className="relative z-10 mt-6 flex items-center gap-3">
+                <p className="font-display text-3xl tracking-wide text-ink-primary sm:text-4xl">
                   Sgt.X 孤心俱乐部
                 </p>
-                <span className="border border-crimson-indie bg-crimson-indie/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-crimson-indie">
-                  PURPLE · SILVER · CRIMSON
-                </span>
-                <MarginScribble>
-                  a handmade place for stray thoughts
-                </MarginScribble>
+                <WaxSeal label="X" className="h-7 w-7 text-xs" />
               </div>
             </div>
 
-            {/* Right Margin Torn Scribble + Paperclip + Flower Doodle */}
-            <div className="relative flex items-center gap-3 self-end">
-              <div
-                style={{ transform: "rotate(-2.4deg)" }}
-                className="torn-drop-shadow relative"
-              >
-                <SilverPaperclip
-                  rotate={15}
-                  className="absolute -right-2 -top-5 z-20 h-10 w-5"
-                />
-                <div className="torn-edge-a bg-paper-card px-4 py-2.5">
-                  <p className="font-editorial text-xs text-ink-primary">
-                    一些字，一些歌，
-                  </p>
-                  <p className="font-editorial text-xs text-crimson-indie">
-                    和没用完的下午。
-                  </p>
-                </div>
-              </div>
-
-              <svg
-                viewBox="0 0 80 100"
-                className="sticker-twitch h-20 w-16"
-                aria-hidden="true"
-              >
-                <path
-                  d="M40,52 Q42,78 32,96"
-                  fill="none"
-                  stroke="#18141E"
-                  strokeWidth="2.6"
-                />
-                <circle cx="40" cy="20" r="10" fill="#B9A8D6" stroke="#18141E" strokeWidth="2" />
-                <circle cx="56" cy="31" r="10" fill="#FAF5EA" stroke="#18141E" strokeWidth="2" />
-                <circle cx="50" cy="48" r="10" fill="#D4D8E0" stroke="#18141E" strokeWidth="2" />
-                <circle cx="30" cy="48" r="10" fill="#FAF5EA" stroke="#18141E" strokeWidth="2" />
-                <circle cx="24" cy="31" r="10" fill="#B9A8D6" stroke="#18141E" strokeWidth="2" />
-                <circle cx="40" cy="35" r="7.5" fill="#C82829" stroke="#18141E" strokeWidth="2" />
-              </svg>
-            </div>
+            {/* Minimal Right Flower Doodle */}
+            <svg
+              viewBox="0 0 80 100"
+              className="sticker-twitch h-20 w-16 self-end"
+              aria-hidden="true"
+            >
+              <path
+                d="M40,52 Q42,78 32,96"
+                fill="none"
+                stroke="#18141E"
+                strokeWidth="2.6"
+              />
+              <circle cx="40" cy="20" r="10" fill="#B9A8D6" stroke="#18141E" strokeWidth="2" />
+              <circle cx="56" cy="31" r="10" fill="#FAF5EA" stroke="#18141E" strokeWidth="2" />
+              <circle cx="50" cy="48" r="10" fill="#D4D8E0" stroke="#18141E" strokeWidth="2" />
+              <circle cx="30" cy="48" r="10" fill="#FAF5EA" stroke="#18141E" strokeWidth="2" />
+              <circle cx="24" cy="31" r="10" fill="#B9A8D6" stroke="#18141E" strokeWidth="2" />
+              <circle cx="40" cy="35" r="7.5" fill="#C82829" stroke="#18141E" strokeWidth="2" />
+            </svg>
           </div>
         </section>
 
         {/* ============================================================
-            Pinterest / Indie Asymmetric Overlapping Collage Desk
+            Minimalist Vintage Ticket Stub Collage Desk (01 - 08)
             ============================================================ */}
-        <section className="relative mt-8">
-          <div className="mb-4 flex items-center justify-between">
-            <MarginScribble className="text-crimson-indie">
-              耳朵请往这边走 ↘
-            </MarginScribble>
-            <MarginScribble className="hidden sm:inline">
-              luck on every finger · crooked rain collage
-            </MarginScribble>
-          </div>
-
-          {/* Desktop Asymmetric Collage Canvas / Mobile Clean Stack */}
-          <div className="relative lg:h-[580px]">
+        <section className="relative mt-9">
+          <div className="relative lg:h-[520px]">
             {/* Hand-drawn Crimson & Ink Connecting Curves (Desktop) */}
             <svg
               aria-hidden="true"
-              viewBox="0 0 1100 580"
+              viewBox="0 0 1100 520"
               className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block"
             >
-              {/* Arrow 01 -> 02 */}
               <path
-                d="M325,75 Q372,18 415,58"
+                d="M340,68 Q376,20 402,52"
                 fill="none"
                 stroke="#C82829"
-                strokeWidth="2.8"
+                strokeWidth="2.6"
                 strokeLinecap="round"
               />
-              <polyline
-                points="405,57 416,60 414,48"
-                fill="none"
-                stroke="#C82829"
-                strokeWidth="2.8"
-              />
-              {/* Arrow 02 -> 03 */}
               <path
-                d="M720,42 Q768,12 806,56"
+                d="M725,44 Q766,14 795,50"
                 fill="none"
                 stroke="#18141E"
-                strokeWidth="2.4"
+                strokeWidth="2.2"
                 strokeDasharray="6 5"
               />
-              {/* Arrow 05 -> 06 */}
               <path
-                d="M235,340 Q275,385 322,355"
+                d="M250,315 Q286,365 322,332"
                 fill="none"
                 stroke="#6B4E9B"
-                strokeWidth="2.5"
+                strokeWidth="2.4"
               />
-              {/* Arrow chair -> 08 */}
               <path
-                d="M655,415 Q720,455 770,425"
+                d="M652,360 Q712,415 766,382"
                 fill="none"
                 stroke="#C82829"
-                strokeWidth="2.5"
+                strokeWidth="2.4"
               />
             </svg>
 
-            {/* Decorative Halftone Vellum Backing Strip */}
-            <div
-              aria-hidden="true"
-              style={{ transform: "rotate(-3deg)" }}
-              className="vellum-scrap halftone-dots-purple pointer-events-none absolute left-[24%] top-20 hidden h-44 w-72 lg:block"
-            />
-            <div
-              aria-hidden="true"
-              style={{ transform: "rotate(4deg)" }}
-              className="pointer-events-none absolute right-[18%] top-44 hidden h-32 w-56 border border-ink-primary/40 bg-crimson-indie/15 lg:block"
-            />
-
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:block">
-              {/* 01 文章 — Smoked Purple Torn Paper + Boiling Frame */}
+              {/* 01 文章 */}
               <Link
                 href="/articles"
                 className="block lg:absolute lg:left-[1%] lg:top-[16px] lg:z-10 lg:w-[31%]"
               >
-                <TornPaperCard
+                <VintageTicketStub
+                  serial="NO.01"
+                  stubLabel="READ"
+                  tone="purple"
                   tilt={-2.2}
-                  edge="a"
                   interactive
                   boiling
-                  tapeVariant="crimson"
-                  innerClassName="bg-purple-smoked text-paper-card p-6"
+                  rainEdge
                 >
-                  <span className="font-mono text-[11px] tracking-widest opacity-85">
-                    01 · READ THE SMALL PRINT
+                  <FoilTape
+                    variant="crimson"
+                    rotate={-4}
+                    className="absolute -top-6 left-4"
+                  />
+                  <span className="font-mono text-xs tracking-widest opacity-80">
+                    01 / ESSAYS
                   </span>
-                  <h2 className="mt-2 font-display text-4xl tracking-wide">
+                  <h2 className="mt-2 font-display text-4xl font-bold tracking-wide">
                     文章
                   </h2>
-                  <p className="mt-4 font-editorial text-xs opacity-90">
-                    纸上的事，慢慢看
-                  </p>
-                </TornPaperCard>
+                </VintageTicketStub>
               </Link>
 
-              {/* 02 缝影 — Highlighted Silver Foil + Pavement Corrugated Mat */}
+              {/* 02 缝影 (Featured Silver + Corrugated Frame + Ticket Stub) */}
               <Link
                 href="/fengying"
-                style={{ transform: "rotate(1.6deg)" }}
-                className="collage-card-hover relative block lg:absolute lg:left-[34%] lg:top-[4px] lg:z-20 lg:w-[34%]"
+                className="block lg:absolute lg:left-[34%] lg:top-[4px] lg:z-20 lg:w-[34%]"
               >
-                <CorrugatedMat>
-                  <div className="silver-sheen relative p-6 text-ink-primary">
-                    <BoilFrame stroke="#18141E" accentStroke="#C82829" />
-                    <FoilTape
-                      variant="purple"
-                      rotate={-4}
-                      className="absolute -top-4 left-8 z-20"
-                    />
-                    <SilverPaperclip
-                      rotate={-14}
-                      className="absolute -right-2 -top-6 z-20"
-                    />
-                    <div className="relative z-10">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[11px] font-medium text-purple-plum">
-                          02 · PHOTOGRAPHY
-                        </span>
-                        <StampBadge tone="crimson">NEW · 缝影</StampBadge>
-                      </div>
-                      <h2 className="mt-2 font-display text-4xl text-purple-plum">
-                        缝影
-                      </h2>
-                      <p className="mt-3 font-editorial text-xs leading-relaxed text-ink-primary">
-                        在纸缝与胶片之间，藏住光线、银箔与旧日角落
-                      </p>
-                    </div>
-                  </div>
-                </CorrugatedMat>
-              </Link>
-
-              {/* 03 音乐室 — Crimson Red Indie Torn Strip */}
-              <Link
-                href="/music"
-                className="block lg:absolute lg:right-[1%] lg:top-[30px] lg:z-10 lg:w-[29%]"
-              >
-                <TornPaperCard
-                  tilt={-1.4}
-                  edge="b"
-                  interactive
-                  tapeVariant="silver"
-                  innerClassName="bg-crimson-indie text-paper-card p-6 border-2 border-ink-primary"
-                >
-                  <span className="font-mono text-[11px] opacity-85">
-                    03 · LISTEN TOGETHER
-                  </span>
-                  <h2 className="mt-2 font-display text-4xl">音乐室</h2>
-                  <p className="mt-3 font-editorial text-xs opacity-90">
-                    把同一首歌听完
-                  </p>
-                </TornPaperCard>
-              </Link>
-
-              {/* 05 来信 — Mist Purple Stationery + Crimson Wax Seal */}
-              <Link
-                href="/letters"
-                className="block lg:absolute lg:left-[2%] lg:top-[245px] lg:z-20 lg:w-[25%]"
-              >
-                <TornPaperCard
-                  tilt={1.8}
-                  edge="b"
+                <VintageTicketStub
+                  serial="NO.02"
+                  stubLabel="FILM"
+                  tone="silver"
+                  tilt={1.6}
                   interactive
                   boiling
-                  tapeVariant="silver"
-                  innerClassName="bg-purple-mist text-ink-primary p-5"
+                  rainEdge
+                >
+                  <SilverPaperclip
+                    rotate={-14}
+                    className="absolute -right-2 -top-7 z-20"
+                  />
+                  <span className="font-mono text-xs font-bold text-crimson-indie">
+                    02 / PHOTOGRAPHY
+                  </span>
+                  <h2 className="mt-2 font-display text-4xl font-bold text-purple-plum">
+                    缝影
+                  </h2>
+                </VintageTicketStub>
+              </Link>
+
+              {/* 03 音乐室 */}
+              <Link
+                href="/music"
+                className="block lg:absolute lg:right-[1%] lg:top-[24px] lg:z-10 lg:w-[29%]"
+              >
+                <VintageTicketStub
+                  serial="NO.03"
+                  stubLabel="AUDIO"
+                  tone="crimson"
+                  tilt={-1.5}
+                  interactive
+                  rainEdge
+                >
+                  <span className="font-mono text-xs opacity-85">
+                    03 / SOUND
+                  </span>
+                  <h2 className="mt-2 font-display text-4xl font-bold">
+                    音乐室
+                  </h2>
+                </VintageTicketStub>
+              </Link>
+
+              {/* 05 来信 */}
+              <Link
+                href="/letters"
+                className="block lg:absolute lg:left-[2%] lg:top-[215px] lg:z-20 lg:w-[25%]"
+              >
+                <VintageTicketStub
+                  serial="NO.05"
+                  stubLabel="POST"
+                  tone="mist"
+                  tilt={1.8}
+                  compact
+                  interactive
+                  boiling
+                  rainEdge
                 >
                   <WaxSeal
                     label="✉"
-                    className="absolute -bottom-3 -right-2 z-20 h-8 w-8 text-xs"
+                    className="absolute -bottom-3 -left-2 z-20 h-7 w-7 text-[11px]"
                   />
                   <span className="font-mono text-[11px] text-purple-plum">
-                    05 · WRITE ME A LETTER
+                    05 / MAIL
                   </span>
-                  <h2 className="mt-2 font-display text-3xl text-purple-plum">
+                  <h2 className="mt-1.5 font-display text-3xl font-bold text-purple-plum">
                     来信
                   </h2>
-                  <p className="mt-3 font-editorial text-xs text-ink-muted">
-                    这里有一个信箱
-                  </p>
-                </TornPaperCard>
+                </VintageTicketStub>
               </Link>
 
-              {/* 06 写点什么 — Newsprint Kraft Manuscript Card */}
+              {/* 06 写点什么 */}
               <button
                 type="button"
                 onClick={handleWriteClick}
-                className="block w-full text-left lg:absolute lg:left-[29%] lg:top-[265px] lg:z-10 lg:w-[24%]"
+                className="block w-full text-left lg:absolute lg:left-[29%] lg:top-[230px] lg:z-10 lg:w-[24%]"
               >
-                <TornPaperCard
-                  tilt={-2}
-                  edge="a"
+                <VintageTicketStub
+                  serial="NO.06"
+                  stubLabel="INK"
+                  tone="paper"
+                  tilt={-1.9}
+                  compact
                   interactive
-                  tapeVariant="crimson"
-                  innerClassName="bg-paper-card text-ink-primary p-5 border-2 border-ink-primary"
+                  rainEdge
                 >
                   <span className="font-mono text-[11px] text-crimson-indie">
-                    06 · MAKE YOUR OWN PAGE
+                    06 / WRITE
                   </span>
-                  <h2 className="mt-2 font-display text-3xl text-purple-plum">
+                  <h2 className="mt-1.5 font-display text-3xl font-bold text-purple-plum">
                     写点什么
                   </h2>
-                  <p className="mt-3 font-editorial text-xs text-ink-muted">
-                    空白也算一个开头
-                  </p>
-                </TornPaperCard>
+                </VintageTicketStub>
               </button>
 
-              {/* Center Hand-drawn Chair ("给走神的人留的椅子") + Star + Secret Paper Ball */}
-              <div className="flex flex-col items-center justify-center py-2 lg:absolute lg:left-[54%] lg:top-[260px] lg:z-20 lg:w-[14%]">
+              {/* Center Doodles: Chair + Star + Secret Paper Ball */}
+              <div className="flex flex-col items-center justify-center py-2 lg:absolute lg:left-[54%] lg:top-[215px] lg:z-20 lg:w-[14%]">
                 <div className="flex items-center gap-2">
                   <svg
                     viewBox="0 0 60 60"
@@ -500,34 +454,27 @@ export function HomeCollageCanvas({
                     <line x1="62" y1="56" x2="62" y2="88" stroke="#18141E" strokeWidth="2.5" />
                   </svg>
                 </div>
-                <span className="mt-1 font-typewriter text-[11px] text-ink-muted">
-                  给走神的人留的椅子
-                </span>
 
-                {/* High-craft 3D Faceted Crumpled Secret Paper Ball (揉皱纸团) */}
+                {/* 3D Faceted Crumpled Secret Paper Ball */}
                 <button
                   type="button"
                   data-testid="secret-paper-ball"
                   onClick={handlePaperBallClick}
-                  aria-label="地上的一团废纸"
-                  title="一团揉皱的纸"
-                  className="sticker-twitch group relative mt-4 flex h-16 w-16 cursor-pointer items-center justify-center transition-transform duration-100 hover:scale-110 focus:outline-none"
+                  aria-label="揉皱纸团"
+                  className="sticker-twitch group relative mt-5 flex h-16 w-16 cursor-pointer items-center justify-center transition-transform duration-100 hover:scale-110 focus:outline-none"
                 >
                   <svg viewBox="0 0 80 80" className="h-16 w-16 drop-shadow-[2px_3px_0_rgba(24,20,30,0.65)]">
-                    {/* Outer irregular silhouette */}
                     <polygon
                       points="22,12 44,6 64,17 72,38 62,62 39,71 17,64 9,41"
                       fill="#FAF5EA"
                       stroke="#18141E"
                       strokeWidth="2.4"
                     />
-                    {/* Shaded facets (Purple tint, Foil Silver shadow, Crimson smudge) */}
                     <polygon points="22,12 44,6 39,34 19,28" fill="#EAE3F5" stroke="#18141E" strokeWidth="1.5" />
                     <polygon points="44,6 64,17 55,37 39,34" fill="#D4D8E0" stroke="#18141E" strokeWidth="1.5" />
                     <polygon points="64,17 72,38 55,37" fill="#B9A8D6" stroke="#18141E" strokeWidth="1.4" />
                     <polygon points="9,41 19,28 39,34 29,51 17,64" fill="#E3DAC8" stroke="#18141E" strokeWidth="1.5" />
                     <polygon points="39,34 55,37 62,62 39,71 29,51" fill="#C5CAD4" stroke="#18141E" strokeWidth="1.5" />
-                    {/* Crimson ink doodle trace inside crease */}
                     <polyline
                       points="25,26 42,41 58,31"
                       fill="none"
@@ -545,57 +492,57 @@ export function HomeCollageCanvas({
                 </button>
               </div>
 
-              {/* 04 放映室 — Deep Plum Card */}
+              {/* 04 放映室 */}
               <Link
                 href="/cinema"
-                className="block lg:absolute lg:right-[18%] lg:top-[220px] lg:z-20 lg:w-[15%]"
+                className="block lg:absolute lg:right-[19%] lg:top-[180px] lg:z-20 lg:w-[16%]"
               >
-                <TornPaperCard
+                <VintageTicketStub
+                  serial="NO.04"
+                  stubLabel="CINE"
+                  tone="plum"
                   tilt={2.1}
-                  edge="a"
+                  compact
                   interactive
-                  withTape={false}
-                  innerClassName="bg-purple-plum text-paper-card p-4 border-2 border-ink-primary"
+                  rainEdge
                 >
                   <span className="font-mono text-[10px] text-purple-dusk">
-                    04 · LIGHTS OUT
+                    04 / FILM
                   </span>
-                  <h2 className="mt-1 font-display text-2xl">放映室</h2>
-                  <p className="mt-2 font-editorial text-xs opacity-85">
-                    灯暗下来以后
-                  </p>
-                </TornPaperCard>
+                  <h2 className="mt-1 whitespace-nowrap font-display text-xl font-bold">
+                    放映室
+                  </h2>
+                </VintageTicketStub>
               </Link>
 
-              {/* 07 听歌记录 — Silver Sheen + Crimson border */}
+              {/* 07 听歌记录 */}
               <Link
                 href="/listening"
-                className="block lg:absolute lg:right-[1%] lg:top-[240px] lg:z-10 lg:w-[16%]"
+                className="block lg:absolute lg:right-[0%] lg:top-[225px] lg:z-10 lg:w-[19%]"
               >
-                <TornPaperCard
+                <VintageTicketStub
+                  serial="NO.07"
+                  stubLabel="LOG"
+                  tone="silver"
                   tilt={-1.9}
-                  edge="b"
+                  compact
                   interactive
-                  tapeVariant="crimson"
-                  innerClassName="silver-sheen text-ink-primary p-4 border-2 border-ink-primary"
+                  rainEdge
                 >
                   <span className="font-mono text-[10px] text-crimson-indie">
-                    07 · LOG
+                    07 / LOG
                   </span>
-                  <h2 className="mt-1 font-display text-2xl text-purple-plum">
+                  <h2 className="mt-1 whitespace-nowrap font-display text-xl font-bold text-purple-plum">
                     听歌记录
                   </h2>
-                  <p className="mt-2 font-editorial text-xs text-ink-primary">
-                    耳朵留下的脚印
-                  </p>
-                </TornPaperCard>
+                </VintageTicketStub>
               </Link>
 
-              {/* 08 艺术工具 + Pavement Stamp ("请勿保持整齐") */}
-              <div className="flex items-center gap-3 lg:absolute lg:right-[2%] lg:top-[400px] lg:z-20 lg:w-[30%]">
+              {/* 08 艺术工具 + Stamp */}
+              <div className="flex items-center gap-3 lg:absolute lg:right-[1%] lg:top-[355px] lg:z-20 lg:w-[30%]">
                 <div
                   style={{ transform: "rotate(-6deg)" }}
-                  className="collage-boil shrink-0 border-2 border-crimson-indie bg-paper-card/90 px-3 py-2 font-display text-sm leading-tight text-crimson-indie shadow-[2px_2px_0_#18141E]"
+                  className="collage-boil shrink-0 border-2 border-crimson-indie bg-paper-card/95 px-3 py-2 font-display text-sm font-bold leading-tight text-crimson-indie shadow-[2px_2px_0_#18141E]"
                 >
                   请勿
                   <br />
@@ -605,33 +552,32 @@ export function HomeCollageCanvas({
                 </div>
 
                 <Link href="/tools" className="block flex-1">
-                  <TornPaperCard
-                    tilt={1.5}
-                    edge="a"
+                  <VintageTicketStub
+                    serial="NO.08"
+                    stubLabel="LAB"
+                    tone="paper"
+                    tilt={1.4}
+                    compact
                     interactive
                     boiling
-                    tapeVariant="purple"
-                    innerClassName="bg-paper-aged text-ink-primary p-4"
+                    rainEdge
                   >
                     <span className="font-mono text-[10px] text-purple-plum">
-                      08 · ART TOOLS
+                      08 / TOOLS
                     </span>
-                    <h2 className="mt-1 font-display text-2xl text-purple-plum">
+                    <h2 className="mt-1 font-display text-2xl font-bold text-purple-plum">
                       艺术工具
                     </h2>
-                    <p className="mt-1 font-editorial text-xs text-ink-muted">
-                      把字、银箔和拼贴留下来
-                    </p>
-                  </TornPaperCard>
+                  </VintageTicketStub>
                 </Link>
               </div>
             </div>
 
-            {/* Subtle Pavement Altamont Arch Halftone Tribute Cutout (Bottom Left) */}
+            {/* Subtle Pavement Altamont Arch Cutout */}
             <div
               aria-hidden="true"
               style={{ transform: "rotate(-1deg)" }}
-              className="pointer-events-none mt-4 hidden items-end gap-3 opacity-75 lg:absolute lg:bottom-2 lg:left-[2%] lg:flex"
+              className="pointer-events-none mt-4 hidden items-end opacity-80 lg:absolute lg:bottom-2 lg:left-[2%] lg:flex"
             >
               <svg viewBox="0 0 140 62" className="h-12 w-28">
                 <path d="M10,60 A60,52 0 0,1 130,60 Z" fill="#D4D8E0" stroke="#18141E" strokeWidth="2" />
@@ -639,110 +585,92 @@ export function HomeCollageCanvas({
                 <path d="M38,60 A32,25 0 0,1 102,60 Z" fill="#6B4E9B" opacity="0.45" />
                 <line x1="6" y1="60" x2="134" y2="60" stroke="#C82829" strokeWidth="2.5" />
               </svg>
-              <span className="font-typewriter text-[10px] text-ink-muted">
-                after the glow · crooked rain tribute
-              </span>
             </div>
           </div>
         </section>
 
-        {/* Bottom Section: ON THE TURNTABLE with Stepped-Spinning Vinyl */}
+        {/* ============================================================
+            Bottom Section: ON THE TURNTABLE Vintage Ticket Sleeves
+            ============================================================ */}
         <section className="mt-12 border-t-2 border-ink-primary pt-6">
-          <div className="mb-5 flex items-center justify-between">
-            <span className="font-mono text-xs uppercase tracking-[0.2em] text-crimson-indie">
-              ON THE TURNTABLE ↓
+          <div className="mb-5">
+            <span className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-crimson-indie">
+              ON THE TURNTABLE
             </span>
-            <MarginScribble>crooked rain · silver needles</MarginScribble>
           </div>
 
           <div className="grid gap-7 md:grid-cols-2">
             {turntableSlots.map((slot, idx) => (
-              <div
+              <VintageTicketStub
                 key={slot.slotKey}
-                style={{
-                  transform: idx === 0 ? "rotate(-1.1deg)" : "rotate(0.9deg)",
-                }}
-                className="relative"
+                serial={idx === 0 ? "SIDE A" : "SIDE B"}
+                stubLabel="SPIN"
+                tone={idx === 0 ? "paper" : "mist"}
+                tilt={idx === 0 ? -0.9 : 0.8}
+                boiling
+                rainEdge
               >
-                <PavementFrame boiling className="p-4 sm:p-5">
-                  <FoilTape
-                    variant={idx === 0 ? "silver" : "crimson"}
-                    rotate={idx === 0 ? -3 : 3}
-                    className="absolute -top-3 left-1/2 z-20 -translate-x-1/2"
-                  />
-                  <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-                    {/* Vinyl Disc peeking out behind Corrugated Sleeve */}
-                    <div className="relative flex shrink-0 items-center pr-8">
-                      <svg
-                        viewBox="0 0 100 100"
-                        aria-hidden="true"
-                        className="vinyl-step-spin absolute right-0 h-24 w-24"
-                      >
-                        <circle cx="50" cy="50" r="47" fill="#18141E" stroke="#D4D8E0" strokeWidth="1.5" />
-                        <circle cx="50" cy="50" r="36" fill="none" stroke="#564D63" strokeWidth="0.8" />
-                        <circle cx="50" cy="50" r="27" fill="none" stroke="#564D63" strokeWidth="0.8" />
-                        <circle cx="50" cy="50" r="16" fill={idx === 0 ? "#6B4E9B" : "#C82829"} />
-                        <circle cx="50" cy="50" r="4" fill="#FAF5EA" />
-                      </svg>
+                <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+                  {/* Vinyl Disc peeking out behind Corrugated Sleeve */}
+                  <div className="relative flex shrink-0 items-center pr-8">
+                    <svg
+                      viewBox="0 0 100 100"
+                      aria-hidden="true"
+                      className="vinyl-step-spin absolute right-0 h-24 w-24"
+                    >
+                      <circle cx="50" cy="50" r="47" fill="#18141E" stroke="#D4D8E0" strokeWidth="1.5" />
+                      <circle cx="50" cy="50" r="36" fill="none" stroke="#564D63" strokeWidth="0.8" />
+                      <circle cx="50" cy="50" r="27" fill="none" stroke="#564D63" strokeWidth="0.8" />
+                      <circle cx="50" cy="50" r="16" fill={idx === 0 ? "#6B4E9B" : "#C82829"} />
+                      <circle cx="50" cy="50" r="4" fill="#FAF5EA" />
+                    </svg>
 
-                      <div className="corrugated-mat relative z-10 h-28 w-28 border-2 border-ink-primary p-1.5">
-                        {slot.coverMediaId ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={`/api/media/${slot.coverMediaId}?v=thumb`}
-                            alt={slot.title}
-                            className="h-full w-full object-cover"
+                    <div className="corrugated-mat relative z-10 h-24 w-24 border-2 border-ink-primary p-1.5">
+                      {slot.coverMediaId ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={`/api/media/${slot.coverMediaId}?v=thumb`}
+                          alt={slot.title}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <svg viewBox="0 0 100 100" className="h-full w-full bg-paper-card">
+                          <rect
+                            width="100"
+                            height="100"
+                            fill={idx === 0 ? "#2E1B47" : "#C82829"}
                           />
-                        ) : (
-                          <svg viewBox="0 0 100 100" className="h-full w-full bg-paper-card">
-                            <rect
-                              width="100"
-                              height="100"
-                              fill={idx === 0 ? "#2E1B47" : "#C82829"}
-                            />
-                            <polygon
-                              points="10,90 50,14 90,90"
-                              fill={idx === 0 ? "#D4D8E0" : "#EAE3F5"}
-                            />
-                            <circle
-                              cx="66"
-                              cy="36"
-                              r="13"
-                              fill="#C82829"
-                              stroke="#FAF5EA"
-                              strokeWidth="3"
-                            />
-                            <circle cx="66" cy="36" r="4" fill="#FAF5EA" />
-                            <line
-                              x1="12"
-                              y1="24"
-                              x2="86"
-                              y2="84"
-                              stroke="#FAF5EA"
-                              strokeWidth="3"
-                            />
-                          </svg>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <p className="font-mono text-[11px] text-crimson-indie">
-                        {slot.labelTop}
-                      </p>
-                      <h3 className="mt-1 font-display text-2xl text-purple-plum">
-                        {slot.title}
-                      </h3>
-                      <p className="mt-0.5 font-mono text-xs text-ink-muted">
-                        {slot.artist}
-                      </p>
-                      <p className="mt-2 font-editorial text-xs leading-relaxed text-ink-primary">
-                        {slot.note}
-                      </p>
+                          <polygon
+                            points="10,90 50,14 90,90"
+                            fill={idx === 0 ? "#D4D8E0" : "#EAE3F5"}
+                          />
+                          <circle
+                            cx="66"
+                            cy="36"
+                            r="13"
+                            fill="#C82829"
+                            stroke="#FAF5EA"
+                            strokeWidth="3"
+                          />
+                          <circle cx="66" cy="36" r="4" fill="#FAF5EA" />
+                        </svg>
+                      )}
                     </div>
                   </div>
-                </PavementFrame>
-              </div>
+
+                  <div className="min-w-0 flex-1">
+                    <p className="font-mono text-[11px] font-bold text-crimson-indie">
+                      {slot.labelTop}
+                    </p>
+                    <h3 className="mt-1 font-display text-2xl font-bold text-purple-plum">
+                      {slot.title}
+                    </h3>
+                    <p className="mt-0.5 font-mono text-xs text-ink-muted">
+                      {slot.artist}
+                    </p>
+                  </div>
+                </div>
+              </VintageTicketStub>
             ))}
           </div>
         </section>
@@ -757,7 +685,9 @@ export function HomeCollageCanvas({
         >
           <PavementFrame boiling className="max-w-sm p-6">
             <div className="flex items-start justify-between">
-              <StampBadge tone="crimson">06 · 写点什么</StampBadge>
+              <span className="font-mono text-xs font-bold text-crimson-indie">
+                06 · 写点什么
+              </span>
               <button
                 type="button"
                 onClick={() => setWriteHintOpen(false)}
@@ -767,7 +697,7 @@ export function HomeCollageCanvas({
               </button>
             </div>
             <p className="mt-4 font-editorial text-sm leading-relaxed text-ink-primary">
-              这张原稿纸留给站主 SgtX 书写文章；如果你想在这里留下一段话，欢迎去信箱寄一封来信。
+              此编辑器仅限站主使用，访客可前往「来信」投递。
             </p>
             <div className="mt-5 flex justify-end gap-2">
               <button
@@ -775,13 +705,13 @@ export function HomeCollageCanvas({
                 onClick={() => setWriteHintOpen(false)}
                 className="border border-ink-primary bg-paper-aged px-3 py-1.5 font-mono text-xs"
               >
-                合上
+                关闭
               </button>
               <Link
                 href="/letters"
                 className="border-2 border-ink-primary bg-crimson-indie px-3 py-1.5 font-mono text-xs text-paper-card"
               >
-                去写来信 →
+                来信 →
               </Link>
             </div>
           </PavementFrame>
@@ -804,10 +734,7 @@ export function HomeCollageCanvas({
             className="max-w-sm"
             innerClassName="bg-paper-card p-6"
           >
-            <p className="font-mono text-[11px] text-crimson-indie">
-              SCRAP PAPER · 捡起一张纸团
-            </p>
-            <p className="mt-3 font-editorial text-base leading-relaxed text-ink-primary">
+            <p className="font-editorial text-base leading-relaxed text-ink-primary">
               {paperNote}
             </p>
             <div className="mt-5 flex justify-end">

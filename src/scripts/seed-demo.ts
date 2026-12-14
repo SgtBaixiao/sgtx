@@ -114,14 +114,14 @@ async function main() {
           {
             type: "heading",
             attrs: { level: 2 },
-            content: [{ type: "text", text: "一些字，一些歌，和没用完的下午" }],
+            content: [{ type: "text", text: "紫银红与旧纸拼贴档案" }],
           },
           {
             type: "paragraph",
             content: [
               {
                 type: "text",
-                text: "这页网站用褪色旧纸、烟熏暮紫与哑光锡箔银拼贴而成，向 Pavement 的《Crooked Rain, Crooked Rain》手剪封面致敬。",
+                text: "以烟熏紫、锡箔银与绯红拼贴而成，向 Pavement《Crooked Rain, Crooked Rain》致敬。",
               },
             ],
           },
@@ -133,7 +133,7 @@ async function main() {
                 content: [
                   {
                     type: "text",
-                    text: "Luck on every finger — 门在中间，风从两边来。",
+                    text: "Sgt.X 孤心俱乐部 · 块式正文示例。",
                   },
                 ],
               },

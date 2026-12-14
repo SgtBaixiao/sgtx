@@ -4,10 +4,9 @@ import { getViewerFromCookies } from "@/lib/http-auth";
 import { listVisibleArticles } from "@/modules/articles";
 import { SiteHeader } from "@/components/collage/SiteHeader";
 import {
-  MarginScribble,
   SilverPaperclip,
   StampBadge,
-  TornPaperCard,
+  VintageTicketStub,
 } from "@/components/collage/CollagePrimitives";
 
 export const dynamic = "force-dynamic";
@@ -34,28 +33,25 @@ export default async function ArticlesListPage() {
 
       <main className="mx-auto max-w-4xl px-4 py-10 sm:px-8">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b-2 border-ink-primary pb-4">
-          <div>
-            <MarginScribble>01 · READ THE SMALL PRINT</MarginScribble>
-            <h1 className="mt-1 font-display text-4xl text-purple-plum sm:text-5xl">
-              纸上的事，慢慢看
-            </h1>
-          </div>
+          <h1 className="font-display text-5xl font-extrabold text-purple-plum sm:text-6xl">
+            文章
+          </h1>
           {viewer?.role === "owner" && (
             <Link
               href="/studio/articles/new"
-              className="border-2 border-ink-primary bg-purple-smoked px-4 py-2 font-mono text-xs text-paper-card shadow-[2px_2px_0_#1C1A21]"
+              className="border-2 border-ink-primary bg-purple-smoked px-4 py-2 font-mono text-xs font-bold text-paper-card shadow-[2px_2px_0_#18141E]"
             >
-              + 写新文章
+              + 新建文章
             </Link>
           )}
         </div>
 
         {items.length === 0 ? (
-          <div className="border-2 border-dashed border-ink-primary/50 bg-paper-card p-10 text-center">
-            <p className="font-editorial text-base text-ink-muted">
-              桌面上还没有对你开放的文章，过一会儿再来翻翻看。
+          <VintageTicketStub serial="EMPTY" stubLabel="01" tone="paper">
+            <p className="py-4 text-center font-editorial text-sm text-ink-muted">
+              暂无可阅读的文章。
             </p>
-          </div>
+          </VintageTicketStub>
         ) : (
           <div className="grid gap-7">
             {items.map((article, idx) => (
@@ -64,22 +60,22 @@ export default async function ArticlesListPage() {
                 href={`/articles/${encodeURIComponent(article.slug)}`}
                 className="block"
               >
-                <TornPaperCard
-                  tilt={idx % 2 === 0 ? -0.7 : 0.7}
-                  edge={idx % 2 === 0 ? "a" : "b"}
+                <VintageTicketStub
+                  serial={`ART.${String(idx + 1).padStart(2, "0")}`}
+                  stubLabel="READ"
+                  tone={idx % 2 === 0 ? "paper" : "mist"}
+                  tilt={idx % 2 === 0 ? -0.6 : 0.6}
                   interactive
                   boiling
-                  tapeVariant={idx % 2 === 0 ? "crimson" : "silver"}
-                  innerClassName="bg-paper-card p-6 sm:p-7"
                 >
                   {idx === 0 && (
                     <SilverPaperclip
                       rotate={12}
-                      className="absolute -top-5 right-6 z-20"
+                      className="absolute -top-6 right-4 z-20"
                     />
                   )}
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs text-crimson-indie">
+                    <span className="font-mono text-xs font-bold text-crimson-indie">
                       {new Date(
                         article.publishedAt ?? article.createdAt
                       ).toLocaleDateString("zh-CN")}
@@ -96,7 +92,7 @@ export default async function ArticlesListPage() {
                       </StampBadge>
                     )}
                   </div>
-                  <h2 className="mt-2 font-display text-3xl text-purple-plum">
+                  <h2 className="mt-2 font-display text-3xl font-bold text-purple-plum">
                     {article.title}
                   </h2>
                   {article.excerpt && (
@@ -104,7 +100,7 @@ export default async function ArticlesListPage() {
                       {article.excerpt}
                     </p>
                   )}
-                </TornPaperCard>
+                </VintageTicketStub>
               </Link>
             ))}
           </div>

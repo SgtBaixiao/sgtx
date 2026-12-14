@@ -76,20 +76,20 @@ export default async function ArticleDetailPage({
         </div>
 
         <article>
-          <PavementFrame className="p-6 sm:p-10">
+          <PavementFrame boiling className="p-6 sm:p-10">
             <FoilTape
               rotate={-2}
               className="absolute -top-2.5 left-1/2 -translate-x-1/2"
             />
-            <header className="border-b-2 border-dashed border-ink-primary/35 pb-5">
+            <header className="border-b-2 border-dashed border-ink-primary/40 pb-5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-xs text-ink-muted">
+                <span className="font-mono text-xs font-bold text-crimson-indie">
                   {new Date(
                     article.publishedAt ?? article.createdAt
                   ).toLocaleDateString("zh-CN")}
                 </span>
                 {article.status === "draft" && (
-                  <StampBadge tone="silver">草稿预览</StampBadge>
+                  <StampBadge tone="silver">草稿</StampBadge>
                 )}
                 {article.visibility !== "public" && (
                   <StampBadge tone="purple">
@@ -97,7 +97,7 @@ export default async function ArticleDetailPage({
                   </StampBadge>
                 )}
               </div>
-              <h1 className="mt-3 font-display text-4xl leading-tight text-purple-plum sm:text-5xl">
+              <h1 className="mt-3 font-display text-4xl font-extrabold leading-tight text-purple-plum sm:text-5xl">
                 {article.title}
               </h1>
             </header>

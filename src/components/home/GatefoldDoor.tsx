@@ -1,12 +1,6 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import {
-  BoilFrame,
-  FoilTape,
-  SilverPaperclip,
-  WaxSeal,
-} from "@/components/collage/CollagePrimitives";
 
 export function GatefoldDoor({
   open,
@@ -31,7 +25,7 @@ export function GatefoldDoor({
       onOpen();
       setAnimatingOut(false);
       setDragPx(0);
-    }, 440);
+    }, 480);
   }
 
   useEffect(() => {
@@ -59,13 +53,12 @@ export function GatefoldDoor({
 
   function handlePointerMove(e: React.PointerEvent) {
     if (!draggingRef.current || animatingOut) return;
-    const rawDelta = e.clientX - startXRef.current;
-    const absDelta = Math.abs(rawDelta);
+    const absDelta = Math.abs(e.clientX - startXRef.current);
     maxDragRef.current = Math.max(maxDragRef.current, absDelta);
-    const clamped = Math.min(absDelta, 200);
+    const clamped = Math.min(absDelta, 220);
     setDragPx(clamped);
 
-    if (clamped >= 110) {
+    if (clamped >= 115) {
       draggingRef.current = false;
       triggerOpen();
     }
@@ -76,7 +69,6 @@ export function GatefoldDoor({
     draggingRef.current = false;
 
     if (maxDragRef.current <= 10) {
-      // Crisp click
       triggerOpen();
       return;
     }
@@ -84,15 +76,13 @@ export function GatefoldDoor({
     if (dragPx >= 85) {
       triggerOpen();
     } else {
-      // Snap back cleanly in stepped frames
       setDragPx(0);
     }
   }
 
-  const wingShift = animatingOut
-    ? 106
-    : Math.min(48, Math.round((dragPx / 180) * 48));
-  const pullProgress = Math.min(1, dragPx / 110);
+  const ratio = animatingOut ? 1 : Math.min(0.45, dragPx / 220);
+  const scaleX = animatingOut ? 0.08 : 1 - ratio * 0.72;
+  const shiftPct = animatingOut ? 102 : ratio * 46;
 
   return (
     <div
@@ -100,267 +90,122 @@ export function GatefoldDoor({
       className="fixed inset-0 z-50 overflow-hidden select-none"
       role="dialog"
       aria-modal="true"
-      aria-label="SgtX 俱乐部拉门"
+      aria-label="SgtX 幕帘"
     >
-      {/* Left Origami Collage Wing (Deep Plum + Smoked Purple + Foil Silver + Crimson) */}
+      {/* Top Metallic Silver Curtain Rod */}
+      <div className="silver-sheen absolute inset-x-0 top-0 z-30 flex h-5 items-center justify-between border-b-2 border-ink-primary px-6 shadow-md">
+        <span className="h-2.5 w-2.5 rounded-full border border-ink-primary bg-crimson-indie" />
+        <span className="h-1 w-full mx-4 bg-ink-primary/25" />
+        <span className="h-2.5 w-2.5 rounded-full border border-ink-primary bg-crimson-indie" />
+      </div>
+
+      {/* Left Pleated Curtain Half */}
       <div
         style={{
-          transform: `translateX(-${wingShift}%)`,
+          transformOrigin: "left center",
+          transform: `translateX(-${shiftPct * 0.35}%) scaleX(${scaleX})`,
           transition: animatingOut
-            ? "transform 400ms steps(5, end)"
+            ? "transform 440ms steps(6, end)"
             : draggingRef.current
               ? "none"
               : "transform 220ms steps(3, end)",
         }}
-        className="absolute inset-y-0 left-0 w-1/2 border-r-[3px] border-ink-primary bg-purple-plum"
+        className="curtain-pleats-purple absolute inset-y-0 left-0 w-1/2 border-r-[3px] border-ink-primary pt-5"
       >
-        <svg
-          viewBox="0 0 400 800"
-          preserveAspectRatio="none"
-          className="h-full w-full"
-        >
-          <defs>
-            <linearGradient id="foil-left" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#F1F3F6" />
-              <stop offset="35%" stopColor="#A5ACB9" />
-              <stop offset="65%" stopColor="#E4E7EE" />
-              <stop offset="100%" stopColor="#828996" />
-            </linearGradient>
-            <pattern id="dots-left" width="12" height="12" patternUnits="userSpaceOnUse">
-              <circle cx="4" cy="4" r="1.5" fill="#18141E" opacity="0.28" />
-            </pattern>
-          </defs>
-          {/* Deep Plum base */}
-          <polygon points="0,0 230,0 155,250 205,520 105,800 0,800" fill="#2E1B47" />
-          {/* Crimson Indie torn wedge */}
-          <polygon points="150,0 250,0 185,260 230,510 130,800 85,800 180,520 135,250" fill="#C82829" />
-          {/* Smoked Purple fold */}
-          <polygon points="245,0 335,0 275,280 315,560 235,800 130,800 230,510 185,260" fill="#6B4E9B" />
-          {/* Metallic Foil Silver seam */}
-          <polygon points="335,0 400,0 400,800 235,800 315,560 275,280" fill="url(#foil-left)" />
-          <polygon points="335,0 400,0 400,800 235,800 315,560 275,280" fill="url(#dots-left)" />
-          {/* Hand-drawn fold seams */}
-          <polyline
-            points="230,0 155,250 205,520 105,800"
-            fill="none"
-            stroke="#18141E"
-            strokeWidth="3.2"
-          />
-          <polyline
-            points="335,0 275,280 315,560 235,800"
-            fill="none"
-            stroke="#18141E"
-            strokeWidth="3"
-          />
-          <polyline
-            points="0,310 135,255 235,305"
-            fill="none"
-            stroke="#FAF5EA"
-            strokeWidth="2.2"
-          />
-        </svg>
-
-        {/* Pasted Ticket: GOOD EVENING */}
-        <div
-          style={{ transform: "rotate(-6deg)" }}
-          className="collage-boil torn-drop-shadow absolute left-6 top-8 sm:left-14 sm:top-12"
-        >
-          <div className="torn-edge-a relative bg-paper-card px-5 py-3.5">
-            <FoilTape
-              variant="crimson"
-              rotate={-4}
-              className="absolute -top-2 right-3"
+        {/* Silver Curtain Rings */}
+        <div className="flex justify-around px-3 pt-1">
+          {Array.from({ length: 7 }).map((_, i) => (
+            <span
+              key={i}
+              className="h-4 w-4 rounded-full border-[3px] border-silver-foil bg-transparent shadow-sm"
             />
-            <p className="font-mono text-lg font-bold leading-tight text-ink-primary sm:text-xl">
-              GOOD
-              <br />
-              EVENING
-            </p>
-            <p className="mt-0.5 font-display text-sm italic text-crimson-indie">
-              any time.
-            </p>
-          </div>
+          ))}
         </div>
 
-        {/* 6fps Boiling Eye Doodle */}
-        <svg
-          viewBox="0 0 130 68"
-          className="sticker-twitch absolute bottom-24 left-10 h-16 w-32 sm:left-24"
-        >
-          <path
-            d="M8,34 Q65,-6 122,34 Q65,74 8,34 Z"
-            fill="#FAF5EA"
-            stroke="#18141E"
-            strokeWidth="3"
-          />
-          <ellipse
-            cx="65"
-            cy="34"
-            rx="18"
-            ry="19"
-            fill="#6B4E9B"
-            stroke="#18141E"
-            strokeWidth="2.5"
-          />
-          <circle cx="65" cy="34" r="9" fill="#C82829" />
-          <ellipse cx="65" cy="34" rx="4" ry="8" fill="#18141E" />
-        </svg>
+        {/* Crimson & Silver Vertical Trim */}
+        <div className="absolute inset-y-5 right-0 w-4 border-l-2 border-ink-primary bg-crimson-indie" />
+        <div className="silver-sheen absolute inset-y-5 right-4 w-1.5 border-l border-ink-primary" />
       </div>
 
-      {/* Right Origami Collage Wing (Foil Silver + Dusk Lilac + Crimson + Plum) */}
+      {/* Right Pleated Curtain Half */}
       <div
         style={{
-          transform: `translateX(${wingShift}%)`,
+          transformOrigin: "right center",
+          transform: `translateX(${shiftPct * 0.35}%) scaleX(${scaleX})`,
           transition: animatingOut
-            ? "transform 400ms steps(5, end)"
+            ? "transform 440ms steps(6, end)"
             : draggingRef.current
               ? "none"
               : "transform 220ms steps(3, end)",
         }}
-        className="absolute inset-y-0 right-0 w-1/2 border-l-[3px] border-ink-primary bg-crimson-indie"
+        className="curtain-pleats-crimson absolute inset-y-0 right-0 w-1/2 border-l-[3px] border-ink-primary pt-5"
       >
-        <svg
-          viewBox="0 0 400 800"
-          preserveAspectRatio="none"
-          className="h-full w-full"
-        >
-          <defs>
-            <linearGradient id="foil-right" x1="100%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#ECEFF4" />
-              <stop offset="40%" stopColor="#9FA6B3" />
-              <stop offset="72%" stopColor="#F5F7FA" />
-              <stop offset="100%" stopColor="#7A818E" />
-            </linearGradient>
-          </defs>
-          <polygon points="0,0 130,0 85,260 145,530 65,800 0,800" fill="url(#foil-right)" />
-          <polygon points="130,0 245,0 195,270 255,540 175,800 65,800 145,530 85,260" fill="#B9A8D6" />
-          <polygon points="245,0 400,0 400,800 175,800 255,540 195,270" fill="#C82829" />
-          <polygon points="315,0 400,0 400,800 265,800 325,520 280,250" fill="#2E1B47" opacity="0.88" />
-          <polyline
-            points="130,0 85,260 145,530 65,800"
-            fill="none"
-            stroke="#18141E"
-            strokeWidth="3"
-          />
-          <polyline
-            points="245,0 195,270 255,540 175,800"
-            fill="none"
-            stroke="#18141E"
-            strokeWidth="3"
-          />
-          <polyline
-            points="195,270 400,220"
-            fill="none"
-            stroke="#FAF5EA"
-            strokeWidth="2.2"
-            strokeDasharray="8 5"
-          />
-        </svg>
-
-        {/* Hand-drawn Flower Doodle */}
-        <svg
-          viewBox="0 0 110 140"
-          className="sticker-twitch absolute right-10 top-10 h-28 w-24 sm:right-24"
-        >
-          <path
-            d="M55,66 Q58,100 44,132"
-            fill="none"
-            stroke="#FAF5EA"
-            strokeWidth="3"
-          />
-          <circle cx="55" cy="24" r="14" fill="#FAF5EA" stroke="#18141E" strokeWidth="2.5" />
-          <circle cx="78" cy="40" r="14" fill="#D4D8E0" stroke="#18141E" strokeWidth="2.5" />
-          <circle cx="70" cy="64" r="14" fill="#FAF5EA" stroke="#18141E" strokeWidth="2.5" />
-          <circle cx="40" cy="64" r="14" fill="#D4D8E0" stroke="#18141E" strokeWidth="2.5" />
-          <circle cx="32" cy="40" r="14" fill="#FAF5EA" stroke="#18141E" strokeWidth="2.5" />
-          <circle cx="55" cy="46" r="10" fill="#C82829" stroke="#18141E" strokeWidth="2.5" />
-        </svg>
-
-        {/* Torn Sticker: 此处可以走神 */}
-        <div
-          style={{ transform: "rotate(6deg)" }}
-          className="collage-boil torn-drop-shadow absolute bottom-24 right-8 sm:right-20"
-        >
-          <SilverPaperclip
-            rotate={18}
-            className="absolute -top-6 right-3 z-20"
-          />
-          <div className="torn-edge-b bg-paper-card px-5 py-3.5">
-            <p className="font-display text-2xl leading-tight text-ink-primary">
-              此处
-              <br />
-              可以
-              <br />
-              <span className="text-crimson-indie">走神。</span>
-            </p>
-          </div>
+        {/* Silver Curtain Rings */}
+        <div className="flex justify-around px-3 pt-1">
+          {Array.from({ length: 7 }).map((_, i) => (
+            <span
+              key={i}
+              className="h-4 w-4 rounded-full border-[3px] border-silver-foil bg-transparent shadow-sm"
+            />
+          ))}
         </div>
+
+        {/* Purple & Silver Vertical Trim */}
+        <div className="absolute inset-y-5 left-0 w-4 border-r-2 border-ink-primary bg-purple-plum" />
+        <div className="silver-sheen absolute inset-y-5 left-4 w-1.5 border-r border-ink-primary" />
       </div>
 
-      {/* Center Interactive Pull Card with 6fps Boiling Lines */}
+      {/* Center Minimal Poster Pull Control */}
       <div
         style={{
           opacity: animatingOut ? 0 : 1,
-          transform: animatingOut
-            ? "scale(0.92) rotate(-3deg)"
-            : `rotate(${(-1.2 + pullProgress * 2.4).toFixed(2)}deg) scale(${
-                1 - pullProgress * 0.03
-              })`,
-          transition: animatingOut
-            ? "opacity 240ms steps(3, end), transform 240ms steps(3, end)"
-            : "none",
+          transition: "opacity 220ms steps(3, end)",
         }}
-        className="pointer-events-none relative z-10 flex h-full items-center justify-center px-4"
+        className="pointer-events-none relative z-20 flex h-full flex-col items-center justify-center px-4"
       >
-        <div className="pointer-events-auto relative w-full max-w-md bg-paper-card px-6 py-8 text-center collage-shadow sm:px-10 sm:py-10">
-          <BoilFrame stroke="#18141E" accentStroke="#C82829" />
-          <FoilTape
-            variant="silver"
-            rotate={-3}
-            className="absolute -top-2.5 left-1/2 z-20 -translate-x-1/2"
-          />
-          <WaxSeal label="X" className="absolute -bottom-4 -right-3 z-20" />
-
-          <div className="relative z-10">
-            <p className="font-mono text-xs tracking-widest text-purple-smoked">
-              手工制作 · 随时入场
-            </p>
-            <h1 className="mt-4 font-display text-5xl leading-[1.08] text-ink-primary sm:text-6xl">
-              把这里
-              <br />
-              <span className="text-crimson-indie">拉</span>
-              <span className="text-purple-smoked">开。</span>
-            </h1>
-            <p className="mt-3 font-editorial text-sm text-ink-muted">
-              门在中间，风从两边来。
-            </p>
-
-            {/* Real Drag + Click Handle */}
-            <button
-              type="button"
-              data-testid="gatefold-open-btn"
-              onPointerDown={handlePointerDown}
-              onPointerMove={handlePointerMove}
-              onPointerUp={handlePointerUp}
-              className="silver-sheen collage-card-hover mt-6 flex w-full cursor-grab items-center justify-between border-2 border-ink-primary px-5 py-3 font-editorial text-sm font-semibold text-ink-primary shadow-[3px_3px_0_#18141E] active:cursor-grabbing"
+        {/* Poster SgtX Centerpiece */}
+        <div className="pointer-events-auto relative flex flex-col items-center">
+          <div className="mb-7 flex items-baseline gap-1 select-none">
+            <span
+              style={{ transform: "rotate(-6deg)" }}
+              className="inline-block bg-paper-card px-3 py-1 font-display text-6xl font-extrabold text-purple-plum shadow-[4px_4px_0_#C82829] border-2 border-ink-primary sm:text-8xl"
             >
-              <span className="text-crimson-indie">←</span>
-              <span>
-                {dragPx > 14 ? "继续拉开…" : "拉一下 / 点一下"}
-              </span>
-              <span className="text-purple-plum">→</span>
-            </button>
-
-            <p className="mt-3 font-mono text-[11px] text-ink-muted">
-              向左或向右拖拽拉门 · 也可以按 Enter 入场
-            </p>
+              S
+            </span>
+            <span
+              style={{ transform: "translateY(10px) rotate(4deg)" }}
+              className="silver-sheen inline-block px-2.5 py-0.5 font-poster text-5xl font-bold italic text-ink-primary shadow-[3px_3px_0_#18141E] border-2 border-ink-primary sm:text-7xl"
+            >
+              g
+            </span>
+            <span
+              style={{ transform: "translateY(-8px) rotate(-3deg)" }}
+              className="inline-block bg-crimson-indie px-2.5 py-1 font-display text-6xl font-extrabold text-paper-card shadow-[4px_4px_0_#18141E] border-2 border-ink-primary sm:text-8xl"
+            >
+              t
+            </span>
+            <span
+              style={{ transform: "rotate(5deg)" }}
+              className="inline-block bg-purple-plum px-3 py-1 font-display text-7xl font-extrabold text-silver-foil shadow-[5px_5px_0_#C82829] border-2 border-ink-primary sm:text-9xl"
+            >
+              X
+            </span>
           </div>
+
+          <button
+            type="button"
+            data-testid="gatefold-open-btn"
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            className="silver-sheen collage-card-hover flex min-w-[240px] cursor-grab items-center justify-between gap-6 border-2 border-ink-primary px-6 py-3 font-mono text-xs font-bold uppercase tracking-[0.2em] text-ink-primary shadow-[4px_4px_0_#18141E] active:cursor-grabbing"
+          >
+            <span className="text-crimson-indie">←</span>
+            <span>{dragPx > 12 ? "拉开帘幕" : "拉开"}</span>
+            <span className="text-purple-plum">→</span>
+          </button>
         </div>
       </div>
-
-      <p className="pointer-events-none fixed bottom-4 left-1/2 z-10 -translate-x-1/2 bg-ink-primary/80 px-3 py-1 font-mono text-[10px] tracking-[0.22em] text-paper-card">
-        NO TICKET · NO TIME · JUST YOU · SgtX
-      </p>
     </div>
   );
 }

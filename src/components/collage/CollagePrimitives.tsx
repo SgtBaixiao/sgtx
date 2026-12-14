@@ -379,3 +379,168 @@ export function MarginScribble({
     </span>
   );
 }
+
+export type TicketTone =
+  | "paper"
+  | "purple"
+  | "plum"
+  | "silver"
+  | "crimson"
+  | "mist";
+
+/**
+ * Authentic Vintage Ticket Stub container:
+ * - Semi-circular die-cut notches at the perforation seam
+ * - Perforated tear-off dashed line
+ * - Right stub strip with rotated serial code, punch hole, and mini barcode
+ */
+export function VintageTicketStub({
+  children,
+  serial,
+  stubLabel = "SGTX",
+  tone = "paper",
+  tilt = 0,
+  compact = false,
+  interactive = false,
+  boiling = false,
+  rainEdge = false,
+  className = "",
+}: {
+  children: React.ReactNode;
+  serial: string;
+  stubLabel?: string;
+  tone?: TicketTone;
+  tilt?: number;
+  compact?: boolean;
+  interactive?: boolean;
+  boiling?: boolean;
+  rainEdge?: boolean;
+  className?: string;
+}) {
+  const toneClasses: Record<
+    TicketTone,
+    { bg: string; text: string; stubBg: string; border: string; accent: string }
+  > = {
+    paper: {
+      bg: "bg-paper-card",
+      text: "text-ink-primary",
+      stubBg: "bg-paper-aged/90",
+      border: "border-ink-primary",
+      accent: "#C82829",
+    },
+    purple: {
+      bg: "bg-purple-smoked",
+      text: "text-paper-card",
+      stubBg: "bg-purple-plum",
+      border: "border-ink-primary",
+      accent: "#D4D8E0",
+    },
+    plum: {
+      bg: "bg-purple-plum",
+      text: "text-paper-card",
+      stubBg: "bg-ink-primary",
+      border: "border-ink-primary",
+      accent: "#C82829",
+    },
+    silver: {
+      bg: "silver-sheen",
+      text: "text-ink-primary",
+      stubBg: "bg-paper-aged",
+      border: "border-ink-primary",
+      accent: "#C82829",
+    },
+    crimson: {
+      bg: "bg-crimson-indie",
+      text: "text-paper-card",
+      stubBg: "bg-pavement-rust",
+      border: "border-ink-primary",
+      accent: "#FAF5EA",
+    },
+    mist: {
+      bg: "bg-purple-mist",
+      text: "text-ink-primary",
+      stubBg: "bg-purple-dusk/60",
+      border: "border-ink-primary",
+      accent: "#C82829",
+    },
+  };
+
+  const t = toneClasses[tone];
+
+  return (
+    <div
+      data-rain-edge={rainEdge ? "1" : undefined}
+      style={tilt !== 0 ? { transform: `rotate(${tilt}deg)` } : undefined}
+      className={`relative torn-drop-shadow ${
+        interactive ? "collage-card-hover" : ""
+      } ${className}`}
+    >
+      <div
+        className={`relative flex items-stretch border-2 ${t.border} ${t.bg} ${t.text} ${
+          compact ? "ticket-notches-sm" : "ticket-notches"
+        }`}
+      >
+        {boiling && <BoilFrame stroke="#18141E" accentStroke={t.accent} />}
+
+        {/* Inner registration rule */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-[5px] border border-current opacity-20"
+        />
+
+        {/* Main Ticket Face */}
+        <div
+          className={`relative z-10 min-w-0 flex-1 ${
+            compact ? "px-4 py-3.5" : "px-5 py-4 sm:px-6 sm:py-5"
+          }`}
+        >
+          {children}
+        </div>
+
+        {/* Perforated Tear-Off Stub */}
+        <div
+          className={`relative z-10 flex shrink-0 flex-col items-center justify-between border-l-2 border-dashed border-current/45 ${
+            t.stubBg
+          } ${compact ? "w-[58px] px-1.5 py-2.5" : "w-[76px] px-2 py-3"}`}
+        >
+          {/* Die-cut punch hole */}
+          <span
+            aria-hidden="true"
+            className="h-2.5 w-2.5 rounded-full border border-current/70 bg-paper-base/80"
+          />
+
+          {/* Vertical serial */}
+          <span
+            style={{ writingMode: "vertical-rl" }}
+            className="font-mono text-[10px] font-bold tracking-[0.18em] opacity-90"
+          >
+            {serial}
+          </span>
+
+          {/* Mini barcode + label */}
+          <div className="flex flex-col items-center gap-1">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 36 10"
+              className="h-2.5 w-8 opacity-75"
+            >
+              <rect x="0" y="0" width="2" height="10" fill="currentColor" />
+              <rect x="4" y="0" width="1" height="10" fill="currentColor" />
+              <rect x="7" y="0" width="3" height="10" fill="currentColor" />
+              <rect x="12" y="0" width="1" height="10" fill="currentColor" />
+              <rect x="15" y="0" width="2" height="10" fill="currentColor" />
+              <rect x="19" y="0" width="1" height="10" fill="currentColor" />
+              <rect x="22" y="0" width="3" height="10" fill="currentColor" />
+              <rect x="27" y="0" width="1" height="10" fill="currentColor" />
+              <rect x="30" y="0" width="2" height="10" fill="currentColor" />
+              <rect x="34" y="0" width="2" height="10" fill="currentColor" />
+            </svg>
+            <span className="font-mono text-[8px] tracking-widest opacity-70">
+              {stubLabel}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
