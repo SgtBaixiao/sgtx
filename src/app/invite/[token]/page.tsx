@@ -4,7 +4,7 @@ import { inspectInvite } from "@/modules/auth";
 import { getViewerFromCookies } from "@/lib/http-auth";
 import { SiteHeader } from "@/components/collage/SiteHeader";
 import { InviteAcceptForm } from "@/components/auth/InviteAcceptForm";
-import { PavementFrame } from "@/components/collage/CollagePrimitives";
+import { CollageFrame } from "@/components/collage/CollagePrimitives";
 
 export const dynamic = "force-dynamic";
 
@@ -24,11 +24,11 @@ export default async function InvitePage({
         {info.valid ? (
           <InviteAcceptForm token={token} suggestedName={info.suggestedName} />
         ) : (
-          <PavementFrame className="mx-auto max-w-md p-6 text-center">
-            <p className="font-mono text-xs uppercase text-pavement-rust">
+          <CollageFrame className="mx-auto max-w-md p-6 text-center">
+            <p className="font-mono text-xs uppercase text-ember">
               EXPIRED OR USED
             </p>
-            <h1 className="mt-2 font-display text-2xl text-purple-plum">
+            <h1 className="mt-2 font-display text-2xl text-deepsea">
               这张邀请函已经失效或被领走了
             </h1>
             <p className="mt-2 font-editorial text-sm text-ink-muted">
@@ -40,7 +40,7 @@ export default async function InvitePage({
             >
               返回俱乐部首页
             </Link>
-          </PavementFrame>
+          </CollageFrame>
         )}
       </main>
     </div>

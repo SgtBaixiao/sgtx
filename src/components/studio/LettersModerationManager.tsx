@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { OwnerLetterDto } from "@/modules/letters";
-import { PavementFrame, StampBadge } from "@/components/collage/CollagePrimitives";
+import { CollageFrame, StampBadge } from "@/components/collage/CollagePrimitives";
 
 export function LettersModerationManager({
   initialLetters,
@@ -62,7 +62,13 @@ export function LettersModerationManager({
   }
 
   async function handleDelete(id: string) {
-    await fetch(`/api/studio/letters/${id}`, { method: "DELETE" });
+    if (!window.confirm("确定永久删除这封来信吗？")) return;
+    const res = await fetch(`/api/studio/letters/${id}`, { method: "DELETE" });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      setError(data.error ?? "删除来信失败");
+      return;
+    }
     await refresh();
   }
 
@@ -72,7 +78,7 @@ export function LettersModerationManager({
   return (
     <div className="space-y-5">
       {error && (
-        <p className="border-2 border-pavement-rust bg-pavement-rust/10 px-4 py-2 font-mono text-xs text-pavement-rust">
+        <p className="border-2 border-ember bg-ember/10 px-4 py-2 font-mono text-xs text-ember">
           {error}
         </p>
       )}
@@ -93,7 +99,7 @@ export function LettersModerationManager({
             onClick={() => setFilter(k)}
             className={`border-2 border-ink-primary px-3 py-1 font-mono text-xs ${
               filter === k
-                ? "bg-purple-smoked text-paper-card"
+                ? "bg-cobalt text-paper-card"
                 : "bg-paper-card text-ink-primary"
             }`}
           >
@@ -103,26 +109,26 @@ export function LettersModerationManager({
       </div>
 
       {filtered.length === 0 ? (
-        <PavementFrame className="p-8 text-center">
+        <CollageFrame className="p-8 text-center">
           <p className="font-editorial text-sm text-ink-muted">
             该状态下来信为空。
           </p>
-        </PavementFrame>
+        </CollageFrame>
       ) : (
         <div className="space-y-4">
           {filtered.map((l) => (
-            <PavementFrame key={l.id} className="p-5">
+            <CollageFrame key={l.id} className="p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <StampBadge
                     tone={
                       l.status === "approved_public"
-                        ? "olive"
+                        ? "leaf"
                         : l.status === "pending"
-                          ? "purple"
+                          ? "cobalt"
                           : l.status === "approved_private"
-                            ? "silver"
-                            : "rust"
+                            ? "sunny"
+                            : "ember"
                     }
                   >
                     {l.status === "pending"
@@ -133,7 +139,7 @@ export function LettersModerationManager({
                           ? "私密归档"
                           : "已拒绝"}
                   </StampBadge>
-                  <span className="font-display text-xl text-purple-plum">
+                  <span className="font-display text-xl text-deepsea">
                     {l.senderName}
                   </span>
                   {l.contact && (
@@ -141,7 +147,7 @@ export function LettersModerationManager({
                       联系方式：{l.contact}
                     </span>
                   )}
-                  <StampBadge tone={l.allowPublic ? "ink" : "rust"}>
+                  <StampBadge tone={l.allowPublic ? "ink" : "ember"}>
                     {l.allowPublic ? "允许公开" : "仅限私信（禁止上墙）"}
                   </StampBadge>
                 </div>
@@ -174,14 +180,14 @@ export function LettersModerationManager({
                   type="button"
                   disabled={!l.allowPublic}
                   onClick={() => handleReview(l.id, "approved_public")}
-                  className="border-2 border-ink-primary bg-purple-smoked px-3 py-1.5 font-mono text-xs text-paper-card disabled:cursor-not-allowed disabled:opacity-40"
+                  className="border-2 border-ink-primary bg-cobalt px-3 py-1.5 font-mono text-xs text-paper-card disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   通过并公开上墙
                 </button>
                 <button
                   type="button"
                   onClick={() => handleReview(l.id, "approved_private")}
-                  className="border-2 border-ink-primary silver-sheen px-3 py-1.5 font-mono text-xs text-ink-primary"
+                  className="border-2 border-ink-primary sunny-sheen px-3 py-1.5 font-mono text-xs text-ink-primary"
                 >
                   仅私密归档
                 </button>
@@ -195,12 +201,12 @@ export function LettersModerationManager({
                 <button
                   type="button"
                   onClick={() => handleDelete(l.id)}
-                  className="border border-pavement-rust px-3 py-1.5 font-mono text-xs text-pavement-rust"
+                  className="border border-ember px-3 py-1.5 font-mono text-xs text-ember"
                 >
                   删除
                 </button>
               </div>
-            </PavementFrame>
+            </CollageFrame>
           ))}
         </div>
       )}

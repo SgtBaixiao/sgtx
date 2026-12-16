@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Copy, Check, KeyRound, Plus, Trash2, HeartHandshake } from "lucide-react";
-import { PavementFrame, StampBadge } from "@/components/collage/CollagePrimitives";
+import { CollageFrame, StampBadge } from "@/components/collage/CollagePrimitives";
 
 interface CircleItem {
   id: string;
@@ -96,7 +96,13 @@ export function MembersManager({
   }
 
   async function handleDeleteCircle(id: string) {
-    await fetch(`/api/studio/circles/${id}`, { method: "DELETE" });
+    if (!window.confirm("删除圈层后，相关文章和相册会失去该圈层的授权，确定删除吗？")) return;
+    const res = await fetch(`/api/studio/circles/${id}`, { method: "DELETE" });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      setNotice(data.error ?? "删除圈层失败");
+      return;
+    }
     await refreshAll();
   }
 
@@ -159,34 +165,61 @@ export function MembersManager({
     const next = has
       ? member.circleIds.filter((c) => c !== circleId)
       : [...member.circleIds, circleId];
-    await fetch(`/api/studio/members/${member.id}`, {
+    const res = await fetch(`/api/studio/members/${member.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ circleIds: next }),
     });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      setNotice(data.error ?? "更新圈层失败");
+      return;
+    }
     await refreshAll();
   }
 
   async function toggleSecretPass(member: MemberItem) {
-    await fetch(`/api/studio/members/${member.id}`, {
+    const res = await fetch(`/api/studio/members/${member.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ hasSecretSpacePass: !member.hasSecretSpacePass }),
     });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      setNotice(data.error ?? "更新秘密通行权失败");
+      return;
+    }
     await refreshAll();
   }
 
   async function toggleActive(member: MemberItem) {
-    await fetch(`/api/studio/members/${member.id}`, {
+    if (
+      member.isActive &&
+      !window.confirm(`确定停用「${member.displayName}」吗？停用后其登录会话立即失效。`)
+    ) {
+      return;
+    }
+    const res = await fetch(`/api/studio/members/${member.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ isActive: !member.isActive }),
     });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      setNotice(data.error ?? "更新账号状态失败");
+      return;
+    }
     await refreshAll();
   }
 
   async function revokeInvite(id: string) {
-    await fetch(`/api/studio/invites/${id}`, { method: "DELETE" });
+    if (!window.confirm("确定作废这张邀请链接吗？")) return;
+    const res = await fetch(`/api/studio/invites/${id}`, { method: "DELETE" });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      setNotice(data.error ?? "作废邀请失败");
+      return;
+    }
     await refreshAll();
   }
 
@@ -200,14 +233,14 @@ export function MembersManager({
   return (
     <div className="space-y-8">
       {notice && (
-        <div className="border-2 border-purple-smoked bg-purple-mist px-4 py-2 font-mono text-xs text-purple-plum">
+        <div className="border-2 border-cobalt bg-skymist px-4 py-2 font-mono text-xs text-deepsea">
           {notice}
         </div>
       )}
 
       {/* Circles Section */}
-      <PavementFrame className="p-5">
-        <h2 className="font-display text-2xl text-purple-plum">
+      <CollageFrame className="p-5">
+        <h2 className="font-display text-2xl text-deepsea">
           1. 权限圈层（Circles）
         </h2>
         <p className="mt-1 font-typewriter text-xs text-ink-muted">
@@ -230,7 +263,7 @@ export function MembersManager({
                 <button
                   type="button"
                   onClick={() => handleDeleteCircle(c.id)}
-                  className="text-pavement-rust hover:opacity-75"
+                  className="text-ember hover:opacity-75"
                   aria-label={`删除圈层 ${c.name}`}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -267,18 +300,18 @@ export function MembersManager({
           </div>
           <button
             type="submit"
-            className="inline-flex items-center gap-1 border-2 border-ink-primary bg-purple-smoked px-4 py-1.5 font-mono text-xs text-paper-card"
+            className="inline-flex items-center gap-1 border-2 border-ink-primary bg-cobalt px-4 py-1.5 font-mono text-xs text-paper-card"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>新增圈层</span>
           </button>
         </form>
-      </PavementFrame>
+      </CollageFrame>
 
       {/* Mint Invite & Direct Create */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <PavementFrame className="p-5">
-          <h2 className="font-display text-2xl text-purple-plum">
+        <CollageFrame className="p-5">
+          <h2 className="font-display text-2xl text-deepsea">
             2. 签发一次性邀请链接
           </h2>
           <p className="mt-1 font-typewriter text-xs text-ink-muted">
@@ -310,7 +343,7 @@ export function MembersManager({
                         key={c.id}
                         className={`cursor-pointer border px-2.5 py-1 font-mono text-xs ${
                           checked
-                            ? "border-ink-primary bg-purple-mist text-purple-plum"
+                            ? "border-ink-primary bg-skymist text-deepsea"
                             : "border-ink-primary/40 bg-paper-base"
                         }`}
                       >
@@ -334,7 +367,7 @@ export function MembersManager({
               </div>
             )}
 
-            <label className="flex cursor-pointer items-center gap-2 border border-dashed border-pavement-rust/60 bg-paper-aged/60 px-3 py-2 font-mono text-xs text-pavement-rust">
+            <label className="flex cursor-pointer items-center gap-2 border border-dashed border-ember/60 bg-paper-aged/60 px-3 py-2 font-mono text-xs text-ember">
               <input
                 type="checkbox"
                 checked={inviteSecret}
@@ -346,15 +379,15 @@ export function MembersManager({
 
             <button
               type="submit"
-              className="border-2 border-ink-primary bg-purple-smoked px-4 py-2 font-mono text-xs text-paper-card"
+              className="border-2 border-ink-primary bg-cobalt px-4 py-2 font-mono text-xs text-paper-card"
             >
               生成邀请链接（72小时有效）
             </button>
           </form>
 
           {createdInviteLink && (
-            <div className="mt-4 border-2 border-ink-primary bg-purple-mist p-3">
-              <p className="font-mono text-[11px] uppercase text-purple-plum">
+            <div className="mt-4 border-2 border-ink-primary bg-skymist p-3">
+              <p className="font-mono text-[11px] uppercase text-deepsea">
                 已签发一次性链接（请妥善发送）：
               </p>
               <div className="mt-1 flex items-center gap-2">
@@ -369,7 +402,7 @@ export function MembersManager({
                   className="inline-flex items-center gap-1 border border-ink-primary bg-paper-card px-2.5 py-1 font-mono text-xs"
                 >
                   {copied ? (
-                    <Check className="h-3.5 w-3.5 text-tape-olive" />
+                    <Check className="h-3.5 w-3.5 text-leaf" />
                   ) : (
                     <Copy className="h-3.5 w-3.5" />
                   )}
@@ -396,7 +429,7 @@ export function MembersManager({
                     <button
                       type="button"
                       onClick={() => revokeInvite(inv.id)}
-                      className="text-pavement-rust hover:underline"
+                      className="text-ember hover:underline"
                     >
                       作废
                     </button>
@@ -405,10 +438,10 @@ export function MembersManager({
               ))}
             </div>
           )}
-        </PavementFrame>
+        </CollageFrame>
 
-        <PavementFrame className="p-5">
-          <h2 className="font-display text-2xl text-purple-plum">
+        <CollageFrame className="p-5">
+          <h2 className="font-display text-2xl text-deepsea">
             3. 直接创建成员账号
           </h2>
           <p className="mt-1 font-typewriter text-xs text-ink-muted">
@@ -462,7 +495,7 @@ export function MembersManager({
                       key={c.id}
                       className={`cursor-pointer border px-2.5 py-1 font-mono text-xs ${
                         checked
-                          ? "border-ink-primary bg-purple-mist text-purple-plum"
+                          ? "border-ink-primary bg-skymist text-deepsea"
                           : "border-ink-primary/40 bg-paper-base"
                       }`}
                     >
@@ -485,7 +518,7 @@ export function MembersManager({
               </div>
             )}
 
-            <label className="flex cursor-pointer items-center gap-2 font-mono text-xs text-pavement-rust">
+            <label className="flex cursor-pointer items-center gap-2 font-mono text-xs text-ember">
               <input
                 type="checkbox"
                 checked={mSecret}
@@ -496,17 +529,17 @@ export function MembersManager({
 
             <button
               type="submit"
-              className="border-2 border-ink-primary silver-sheen px-4 py-2 font-mono text-xs text-ink-primary"
+              className="border-2 border-ink-primary sunny-sheen px-4 py-2 font-mono text-xs text-ink-primary"
             >
               创建成员账号
             </button>
           </form>
-        </PavementFrame>
+        </CollageFrame>
       </div>
 
       {/* Members Directory */}
-      <PavementFrame className="p-5">
-        <h2 className="font-display text-2xl text-purple-plum">
+      <CollageFrame className="p-5">
+        <h2 className="font-display text-2xl text-deepsea">
           4. 成员名单与差异化权限分配
         </h2>
         <div className="mt-4 space-y-3">
@@ -523,11 +556,11 @@ export function MembersManager({
                   <span className="font-mono text-xs text-ink-muted">
                     @{m.username}
                   </span>
-                  <StampBadge tone={m.role === "owner" ? "purple" : "silver"}>
+                  <StampBadge tone={m.role === "owner" ? "cobalt" : "sunny"}>
                     {m.role === "owner" ? "站主" : "成员"}
                   </StampBadge>
                   {m.hasSecretSpacePass && (
-                    <StampBadge tone="rust">
+                    <StampBadge tone="ember">
                       <KeyRound className="h-3 w-3" />
                       秘密空间通行权
                     </StampBadge>
@@ -549,7 +582,7 @@ export function MembersManager({
                           onClick={() => toggleMemberCircle(m, c.id)}
                           className={`border px-2 py-0.5 font-mono text-[11px] ${
                             active
-                              ? "border-ink-primary bg-purple-smoked text-paper-card"
+                              ? "border-ink-primary bg-cobalt text-paper-card"
                               : "border-ink-primary/35 bg-paper-card text-ink-muted"
                           }`}
                         >
@@ -569,7 +602,7 @@ export function MembersManager({
                     onClick={() => toggleSecretPass(m)}
                     className={`border-2 border-ink-primary px-3 py-1 font-mono text-xs ${
                       m.hasSecretSpacePass
-                        ? "bg-pavement-rust text-paper-card"
+                        ? "bg-ember text-paper-card"
                         : "bg-paper-card text-ink-primary"
                     }`}
                   >
@@ -587,7 +620,7 @@ export function MembersManager({
             </div>
           ))}
         </div>
-      </PavementFrame>
+      </CollageFrame>
     </div>
   );
 }

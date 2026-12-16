@@ -1,12 +1,14 @@
 import crypto from "node:crypto";
-import { asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import type { AppDatabase } from "@/db";
 import {
   albumCircleAccess,
   albums,
   albumUserAccess,
+  circles,
   mediaAssets,
   photos,
+  users,
 } from "@/db/schema";
 import {
   NotFoundError,
@@ -42,14 +44,21 @@ export interface AlbumSummaryDto {
   coverMediaAssetId: string | null;
   photoCount: number;
   visibility: ResourceVisibility;
-  allowedCircleIds: string[];
-  allowedUserIds: string[];
   sortOrder: number;
   createdAt: number;
   updatedAt: number;
 }
 
 export interface AlbumDetailDto extends AlbumSummaryDto {
+  photos: PhotoDto[];
+}
+
+export interface OwnerAlbumSummaryDto extends AlbumSummaryDto {
+  allowedCircleIds: string[];
+  allowedUserIds: string[];
+}
+
+export interface OwnerAlbumDetailDto extends OwnerAlbumSummaryDto {
   photos: PhotoDto[];
 }
 
@@ -93,10 +102,55 @@ function getPoliciesForAlbums(
   return map;
 }
 
+function toPublicAlbumSummary(
+  album: OwnerAlbumSummaryDto
+): AlbumSummaryDto {
+  return {
+    id: album.id,
+    slug: album.slug,
+    title: album.title,
+    description: album.description,
+    coverPhotoId: album.coverPhotoId,
+    coverMediaAssetId: album.coverMediaAssetId,
+    photoCount: album.photoCount,
+    visibility: album.visibility,
+    sortOrder: album.sortOrder,
+    createdAt: album.createdAt,
+    updatedAt: album.updatedAt,
+  };
+}
+
+function assertAlbumTargetsExist(
+  db: AppDatabase,
+  circleIds: string[],
+  userIds: string[]
+): void {
+  if (circleIds.length > 0) {
+    const found = db
+      .select({ id: circles.id })
+      .from(circles)
+      .where(inArray(circles.id, circleIds))
+      .all();
+    if (found.length !== circleIds.length) {
+      throw new ValidationError("圈层不存在，请刷新后重试");
+    }
+  }
+  if (userIds.length > 0) {
+    const found = db
+      .select({ id: users.id })
+      .from(users)
+      .where(inArray(users.id, userIds))
+      .all();
+    if (found.length !== userIds.length) {
+      throw new ValidationError("成员不存在，请刷新后重试");
+    }
+  }
+}
+
 function buildAlbumSummaryDtos(
   db: AppDatabase,
   rows: Array<typeof albums.$inferSelect>
-): AlbumSummaryDto[] {
+): OwnerAlbumSummaryDto[] {
   if (rows.length === 0) return [];
   const albumIds = rows.map((r) => r.id);
   const accessMap = getPoliciesForAlbums(db, albumIds);
@@ -185,13 +239,15 @@ export function listVisibleAlbums(
     .orderBy(asc(albums.sortOrder), desc(albums.createdAt))
     .all();
 
-  return buildAlbumSummaryDtos(db, rows).filter((album) =>
-    canViewResource(viewer, {
-      visibility: album.visibility,
-      allowedCircleIds: album.allowedCircleIds,
-      allowedUserIds: album.allowedUserIds,
-    })
-  );
+  return buildAlbumSummaryDtos(db, rows)
+    .filter((album) =>
+      canViewResource(viewer, {
+        visibility: album.visibility,
+        allowedCircleIds: album.allowedCircleIds,
+        allowedUserIds: album.allowedUserIds,
+      })
+    )
+    .map(toPublicAlbumSummary);
 }
 
 export function getVisibleAlbumBySlug(
@@ -221,7 +277,7 @@ export function getVisibleAlbumBySlug(
   }
 
   return {
-    ...summary,
+    ...toPublicAlbumSummary(summary),
     photos: loadPhotosForAlbum(db, row.id),
   };
 }
@@ -229,7 +285,7 @@ export function getVisibleAlbumBySlug(
 export function listAllAlbumsForOwner(
   db: AppDatabase,
   viewer: ViewerContext
-): AlbumSummaryDto[] {
+): OwnerAlbumSummaryDto[] {
   requireOwner(viewer);
   const rows = db
     .select()
@@ -243,7 +299,7 @@ export function getAlbumForOwner(
   db: AppDatabase,
   viewer: ViewerContext,
   albumId: string
-): AlbumDetailDto {
+): OwnerAlbumDetailDto {
   requireOwner(viewer);
   const row = db
     .select()
@@ -274,7 +330,7 @@ export function saveAlbum(
     allowedUserIds?: string[];
     sortOrder?: number;
   }
-): AlbumDetailDto {
+): OwnerAlbumDetailDto {
   requireOwner(viewer);
   const title = input.title.trim();
   if (!title) {
@@ -289,7 +345,9 @@ export function saveAlbum(
   }
 
   const albumId = existing ? existing.id : crypto.randomUUID();
-  let slug = slugify(input.slug?.trim() || title);
+  let slug = slugify(
+    input.slug?.trim() || (existing ? existing.slug : title)
+  );
 
   const conflict = db
     .select({ id: albums.id })
@@ -304,6 +362,9 @@ export function saveAlbum(
   const now = Date.now();
   const circleIds = Array.from(new Set(input.allowedCircleIds ?? []));
   const userIds = Array.from(new Set(input.allowedUserIds ?? []));
+  if (input.visibility === "restricted") {
+    assertAlbumTargetsExist(db, circleIds, userIds);
+  }
 
   db.transaction((tx) => {
     if (existing) {
@@ -311,7 +372,10 @@ export function saveAlbum(
         .set({
           slug,
           title,
-          description: (input.description ?? "").trim(),
+          description:
+            input.description !== undefined
+              ? input.description.trim()
+              : existing.description,
           visibility: input.visibility,
           sortOrder: input.sortOrder ?? existing.sortOrder,
           updatedAt: now,
@@ -467,7 +531,8 @@ export function updatePhotoMeta(
     caption?: string;
     takenAt?: string | null;
     setAsCover?: boolean;
-  }
+  },
+  expectedAlbumId?: string
 ): void {
   requireOwner(viewer);
   const photo = db
@@ -476,7 +541,7 @@ export function updatePhotoMeta(
     .where(eq(photos.id, photoId))
     .limit(1)
     .get();
-  if (!photo) {
+  if (!photo || (expectedAlbumId && photo.albumId !== expectedAlbumId)) {
     throw new NotFoundError("Photo not found");
   }
 
@@ -508,11 +573,38 @@ export function reorderPhotos(
   orderedPhotoIds: string[]
 ): void {
   requireOwner(viewer);
+  const album = db
+    .select({ id: albums.id })
+    .from(albums)
+    .where(eq(albums.id, albumId))
+    .limit(1)
+    .get();
+  if (!album) {
+    throw new NotFoundError("Album not found");
+  }
+
+  const uniqueIds = new Set(orderedPhotoIds);
+  if (uniqueIds.size !== orderedPhotoIds.length) {
+    throw new ValidationError("照片排序列表包含重复项");
+  }
+  const existingIds = db
+    .select({ id: photos.id })
+    .from(photos)
+    .where(eq(photos.albumId, albumId))
+    .all()
+    .map((row) => row.id);
+  if (
+    existingIds.length !== orderedPhotoIds.length ||
+    existingIds.some((id) => !uniqueIds.has(id))
+  ) {
+    throw new ValidationError("照片排序列表必须完整且属于当前相册");
+  }
+
   db.transaction((tx) => {
     orderedPhotoIds.forEach((pid, idx) => {
       tx.update(photos)
         .set({ sortOrder: idx })
-        .where(eq(photos.id, pid))
+        .where(and(eq(photos.id, pid), eq(photos.albumId, albumId)))
         .run();
     });
     tx.update(albums)
@@ -526,7 +618,8 @@ export async function deletePhoto(
   db: AppDatabase,
   mediaStore: MediaStore,
   viewer: ViewerContext,
-  photoId: string
+  photoId: string,
+  expectedAlbumId?: string
 ): Promise<void> {
   requireOwner(viewer);
   const photo = db
@@ -535,7 +628,7 @@ export async function deletePhoto(
     .where(eq(photos.id, photoId))
     .limit(1)
     .get();
-  if (!photo) {
+  if (!photo || (expectedAlbumId && photo.albumId !== expectedAlbumId)) {
     throw new NotFoundError("Photo not found");
   }
 

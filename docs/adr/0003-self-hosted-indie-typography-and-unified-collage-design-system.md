@@ -1,6 +1,6 @@
 # Self-Hosted Indie/Pinterest Typography and Unified Collage Design System
 
-Status: accepted
+Status: accepted (palette and homepage composition superseded by ADR-0004)
 
 All CJK and Latin display, serif, handwritten, and monospace fonts will be self-hosted as subsetted `.woff2` files inside the application rather than loaded from third-party CDNs (such as Google Fonts). Furthermore, every surface of the website — homepage canvas, Gatefold Door, Article reader, Notion-like Block Editor, Fengying gallery, Letter Wall, Login modal, Secret Space, and Owner Studio — must consume the same Smoked-Purple × Foil-Silver × Aged-Paper × Pavement-Ink collage token system.
 

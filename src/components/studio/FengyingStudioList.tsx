@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 import type { AlbumSummaryDto } from "@/modules/albums";
-import { PavementFrame, StampBadge } from "@/components/collage/CollagePrimitives";
+import { CollageFrame, StampBadge } from "@/components/collage/CollagePrimitives";
 
 export function FengyingStudioList({
   initialAlbums,
@@ -43,8 +43,8 @@ export function FengyingStudioList({
 
   return (
     <div className="space-y-6">
-      <PavementFrame className="p-5">
-        <h2 className="font-display text-2xl text-purple-plum">
+      <CollageFrame className="p-5">
+        <h2 className="font-display text-2xl text-deepsea">
           新建「缝影」相册
         </h2>
         <form
@@ -75,13 +75,13 @@ export function FengyingStudioList({
           <button
             type="submit"
             disabled={creating}
-            className="inline-flex items-center gap-1 border-2 border-ink-primary bg-purple-smoked px-4 py-2 font-mono text-xs text-paper-card"
+            className="inline-flex items-center gap-1 border-2 border-ink-primary bg-cobalt px-4 py-2 font-mono text-xs text-paper-card"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>{creating ? "创建中..." : "创建并上传照片"}</span>
           </button>
         </form>
-      </PavementFrame>
+      </CollageFrame>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {initialAlbums.map((a) => (
@@ -104,7 +104,7 @@ export function FengyingStudioList({
               )}
             </div>
             <div className="mt-3 flex items-center justify-between gap-2">
-              <StampBadge tone={a.visibility === "public" ? "ink" : "purple"}>
+              <StampBadge tone={a.visibility === "public" ? "ink" : "cobalt"}>
                 {a.visibility === "public"
                   ? "公开"
                   : a.visibility === "private"
@@ -115,13 +115,13 @@ export function FengyingStudioList({
                 {a.photoCount} 张
               </span>
             </div>
-            <h3 className="mt-2 font-display text-2xl text-purple-plum">
+            <h3 className="mt-2 font-display text-2xl text-deepsea">
               {a.title}
             </h3>
             <div className="mt-3 flex gap-2">
               <Link
                 href={`/studio/fengying/${a.id}`}
-                className="flex-1 border-2 border-ink-primary bg-purple-mist py-1.5 text-center font-mono text-xs text-purple-plum"
+                className="flex-1 border-2 border-ink-primary bg-skymist py-1.5 text-center font-mono text-xs text-deepsea"
               >
                 管理照片与权限
               </Link>

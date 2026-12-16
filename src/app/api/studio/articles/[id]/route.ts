@@ -7,12 +7,13 @@ import {
   saveArticle,
 } from "@/modules/articles";
 import { getViewerFromRequest, jsonErrorResponse } from "@/lib/http-auth";
+import { getMediaStore } from "@/modules/media/store";
 
 const patchSchema = z.object({
   title: z.string().min(1).max(160),
   slug: z.string().max(160).optional(),
   excerpt: z.string().max(500).optional(),
-  doc: z.record(z.unknown()),
+  doc: z.record(z.string(), z.unknown()),
   coverMediaId: z.string().nullable().optional(),
   status: z.enum(["draft", "published"]),
   visibility: z.enum(["public", "private", "restricted"]),
@@ -60,7 +61,7 @@ export async function DELETE(
   try {
     const viewer = getViewerFromRequest(req);
     const { id } = await context.params;
-    deleteArticle(getDb(), viewer, id);
+    await deleteArticle(getDb(), getMediaStore(), viewer, id);
     return NextResponse.json({ ok: true });
   } catch (err) {
     return jsonErrorResponse(err);

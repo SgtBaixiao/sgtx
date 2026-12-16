@@ -1,6 +1,18 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
+
+function subscribeReducedMotion(cb: () => void) {
+  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+}
+function getReducedMotionSnapshot() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+function getReducedMotionServerSnapshot() {
+  return false;
+}
 
 const BLUE_SHADES = [
   "#1D4ED8", // royal rain blue
@@ -38,12 +50,17 @@ function pickBlue(): string {
 
 export function InteractiveRainChar({ active }: { active: boolean }) {
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+  const reducedMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    getReducedMotionSnapshot,
+    getReducedMotionServerSnapshot
+  );
   const [dragging, setDragging] = useState(false);
   const [dotColors, setDotColors] = useState<[string, string, string, string]>([
-    "#18141E",
-    "#18141E",
-    "#18141E",
-    "#18141E",
+    "#1B2A41",
+    "#1B2A41",
+    "#1B2A41",
+    "#1B2A41",
   ]);
   const [dotsDetached, setDotsDetached] = useState(false);
   const [drops, setDrops] = useState<Raindrop[]>([]);
@@ -66,19 +83,20 @@ export function InteractiveRainChar({ active }: { active: boolean }) {
     if (!active) return;
     const vw = typeof window !== "undefined" ? window.innerWidth : 1200;
     const vh = typeof window !== "undefined" ? window.innerHeight : 800;
-    const initX = Math.max(40, Math.min(vw - 140, vw * (0.22 + Math.random() * 0.52)));
-    const initY = Math.max(90, Math.min(vh - 220, vh * (0.18 + Math.random() * 0.36)));
+    const initX = Math.max(40, Math.min(vw - 140, vw * (0.62 + Math.random() * 0.24)));
+    const initY = Math.max(90, Math.min(vh - 220, vh * (0.42 + Math.random() * 0.22)));
     posRef.current = { x: initX, y: initY };
     velRef.current = {
       vx: (Math.random() > 0.5 ? 1 : -1) * (0.65 + Math.random() * 0.45),
       vy: (Math.random() > 0.5 ? 1 : -1) * (0.35 + Math.random() * 0.35),
     };
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setPos({ x: initX, y: initY });
   }, [active]);
 
   // Physics loop: random roaming + raindrop gravity + ticket edge collision shatter
   useEffect(() => {
-    if (!active) return;
+    if (!active || reducedMotion) return;
     let rafId = 0;
 
     function getCollisionEdges(): Array<{ top: number; left: number; right: number }> {
@@ -203,7 +221,7 @@ export function InteractiveRainChar({ active }: { active: boolean }) {
 
     rafId = requestAnimationFrame(step);
     return () => cancelAnimationFrame(rafId);
-  }, [active]);
+  }, [active, reducedMotion]);
 
   function spawnFourDotDrops() {
     const blues: [string, string, string, string] = [
@@ -240,7 +258,7 @@ export function InteractiveRainChar({ active }: { active: boolean }) {
 
     setTimeout(() => {
       setDotsDetached(false);
-      setDotColors(["#18141E", "#18141E", "#18141E", "#18141E"]);
+      setDotColors(["#1B2A41", "#1B2A41", "#1B2A41", "#1B2A41"]);
     }, 520);
   }
 
@@ -388,26 +406,26 @@ export function InteractiveRainChar({ active }: { active: boolean }) {
         aria-label="雨"
         className={`fixed z-30 select-none focus:outline-none ${
           dragging
-            ? "cursor-grabbing scale-110 border-2 border-dashed border-silver-pewter bg-purple-mist/40"
+            ? "cursor-grabbing scale-110 border-2 border-dashed border-slateblue bg-skymist/40"
             : "cursor-pointer hover:scale-105"
         }`}
       >
-        <svg viewBox="0 0 96 96" className="h-24 w-24 drop-shadow-[3px_3px_0_rgba(107,78,155,0.45)]">
+        <svg viewBox="0 0 96 96" className="h-24 w-24 drop-shadow-[3px_3px_0_rgba(31,111,216,0.35)]">
           {/* Outer poster strokes of 「雨」 */}
           {/* Top horizontal bar */}
-          <path d="M16,18 L80,15" stroke="#18141E" strokeWidth="6.5" strokeLinecap="square" />
+          <path d="M16,18 L80,15" stroke="#1B2A41" strokeWidth="6.5" strokeLinecap="square" />
           {/* Left vertical */}
-          <path d="M18,34 L20,82" stroke="#18141E" strokeWidth="6" strokeLinecap="square" />
+          <path d="M18,34 L20,82" stroke="#1B2A41" strokeWidth="6" strokeLinecap="square" />
           {/* Top-down outer arch */}
           <path
             d="M18,35 L78,32 L76,78 Q75,84 67,80"
             fill="none"
-            stroke="#18141E"
+            stroke="#1B2A41"
             strokeWidth="6"
             strokeLinejoin="miter"
           />
           {/* Center vertical spine */}
-          <path d="M48,18 L48,83" stroke="#18141E" strokeWidth="6" strokeLinecap="square" />
+          <path d="M48,18 L48,83" stroke="#1B2A41" strokeWidth="6" strokeLinecap="square" />
 
           {/* Four independent inner rain dots */}
           <g

@@ -2,7 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getDb } from "@/db";
 import { login } from "@/modules/auth";
-import { checkRateLimit } from "@/modules/rate-limit";
+import {
+  checkRateLimit,
+  peekRateLimit,
+  resetRateLimit,
+} from "@/modules/rate-limit";
 import { getClientIp, setSessionCookie } from "@/lib/http-auth";
 
 const loginSchema = z.object({
@@ -12,7 +16,8 @@ const loginSchema = z.object({
 
 export async function POST(req: NextRequest) {
   const ip = getClientIp(req);
-  const rate = checkRateLimit(`login:${ip}`, 10, 15 * 60 * 1000);
+  const bucketKey = `login:${ip}`;
+  const rate = peekRateLimit(bucketKey, 10, 15 * 60 * 1000);
   if (!rate.allowed) {
     return NextResponse.json(
       { error: "尝试过于频繁，请稍后再试" },
@@ -34,12 +39,14 @@ export async function POST(req: NextRequest) {
 
   const result = login(getDb(), parsed.data);
   if (!result) {
+    checkRateLimit(bucketKey, 10, 15 * 60 * 1000);
     return NextResponse.json(
       { error: "用户名或密码不正确，或账号已停用" },
       { status: 401 }
     );
   }
 
+  resetRateLimit(bucketKey);
   const res = NextResponse.json({
     user: {
       userId: result.viewer.userId,

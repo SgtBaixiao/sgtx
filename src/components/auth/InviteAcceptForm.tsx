@@ -48,12 +48,12 @@ export function InviteAcceptForm({
         rotate={-2}
         className="absolute -top-2.5 left-1/2 -translate-x-1/2"
       />
-      <div className="pointer-events-none absolute inset-[5px] border border-dashed border-pavement-rust/75" />
+      <div className="pointer-events-none absolute inset-[5px] border border-dashed border-ember/75" />
       <div className="relative z-10">
-        <p className="font-mono text-[11px] uppercase tracking-widest text-purple-smoked">
+        <p className="font-mono text-[11px] uppercase tracking-widest text-cobalt">
           INVITATION CARD · SgtX CLUB
         </p>
-        <h1 className="mt-1 font-display text-3xl text-purple-plum">
+        <h1 className="mt-1 font-display text-3xl text-deepsea">
           领取你的俱乐部通行证
         </h1>
         <p className="mt-2 font-typewriter text-xs text-ink-muted">
@@ -71,7 +71,7 @@ export function InviteAcceptForm({
               minLength={2}
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="w-full border-2 border-ink-primary bg-paper-base px-3 py-2 font-editorial text-sm focus:border-purple-smoked focus:outline-none"
+              className="w-full border-2 border-ink-primary bg-paper-base px-3 py-2 font-editorial text-sm focus:border-cobalt focus:outline-none"
               placeholder="例如: midnight_friend"
             />
           </div>
@@ -84,7 +84,7 @@ export function InviteAcceptForm({
               required
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              className="w-full border-2 border-ink-primary bg-paper-base px-3 py-2 font-editorial text-sm focus:border-purple-smoked focus:outline-none"
+              className="w-full border-2 border-ink-primary bg-paper-base px-3 py-2 font-editorial text-sm focus:border-cobalt focus:outline-none"
               placeholder="你在评论与签名处显示的名字"
             />
           </div>
@@ -98,12 +98,12 @@ export function InviteAcceptForm({
               minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full border-2 border-ink-primary bg-paper-base px-3 py-2 font-editorial text-sm focus:border-purple-smoked focus:outline-none"
+              className="w-full border-2 border-ink-primary bg-paper-base px-3 py-2 font-editorial text-sm focus:border-cobalt focus:outline-none"
             />
           </div>
 
           {error && (
-            <p className="border border-pavement-rust bg-pavement-rust/10 px-3 py-2 font-mono text-xs text-pavement-rust">
+            <p className="border border-ember bg-ember/10 px-3 py-2 font-mono text-xs text-ember">
               {error}
             </p>
           )}
@@ -111,7 +111,7 @@ export function InviteAcceptForm({
           <button
             type="submit"
             disabled={loading}
-            className="w-full border-2 border-ink-primary bg-purple-smoked py-2.5 font-mono text-xs text-paper-card shadow-[3px_3px_0_#1C1A21] disabled:opacity-60"
+            className="w-full border-2 border-ink-primary bg-cobalt py-2.5 font-mono text-xs text-paper-card shadow-[3px_3px_0_#1B2A41] disabled:opacity-60"
           >
             {loading ? "签发中..." : "激活通行证并进入 SgtX"}
           </button>

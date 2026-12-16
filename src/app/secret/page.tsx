@@ -6,7 +6,7 @@ import { SiteHeader } from "@/components/collage/SiteHeader";
 import {
   FoilTape,
   MarginScribble,
-  PavementFrame,
+  CollageFrame,
   StampBadge,
 } from "@/components/collage/CollagePrimitives";
 
@@ -35,17 +35,17 @@ export default async function SecretSpacePage() {
       />
 
       <main className="mx-auto max-w-3xl px-4 py-16 sm:px-8">
-        <PavementFrame className="p-8 sm:p-12">
+        <CollageFrame className="p-8 sm:p-12">
           <FoilTape
             rotate={-2}
             className="absolute -top-2.5 left-1/2 -translate-x-1/2"
           />
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <StampBadge tone="purple">PRIVATE SANCTUARY · 专属留白</StampBadge>
+            <StampBadge tone="cobalt">PRIVATE SANCTUARY · 专属留白</StampBadge>
             <MarginScribble>just the two of us</MarginScribble>
           </div>
 
-          <h1 className="mt-6 font-display text-4xl text-purple-plum sm:text-5xl">
+          <h1 className="mt-6 font-display text-4xl text-deepsea sm:text-5xl">
             拾起这张纸团以后
           </h1>
           <p className="mt-4 font-editorial text-base leading-relaxed text-ink-primary">
@@ -58,12 +58,12 @@ export default async function SecretSpacePage() {
           <div className="mt-10 border-t border-dashed border-ink-primary/35 pt-6">
             <Link
               href="/"
-              className="border-2 border-ink-primary bg-paper-aged px-4 py-2 font-mono text-xs text-ink-primary hover:bg-purple-mist"
+              className="border-2 border-ink-primary bg-paper-aged px-4 py-2 font-mono text-xs text-ink-primary hover:bg-skymist"
             >
               ← 折回纸团，回到 SgtX 首页
             </Link>
           </div>
-        </PavementFrame>
+        </CollageFrame>
       </main>
     </div>
   );

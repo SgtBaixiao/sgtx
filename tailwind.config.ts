@@ -19,25 +19,15 @@ const config: Config = {
           primary: "var(--ink-primary)",
           muted: "var(--ink-muted)",
         },
-        purple: {
-          smoked: "var(--purple-smoked)",
-          dusk: "var(--purple-dusk)",
-          plum: "var(--purple-plum)",
-          mist: "var(--purple-mist)",
-        },
-        silver: {
-          foil: "var(--silver-foil)",
-          pewter: "var(--silver-pewter)",
-        },
-        crimson: {
-          indie: "var(--crimson-indie)",
-        },
-        pavement: {
-          rust: "var(--pavement-rust)",
-        },
-        tape: {
-          olive: "var(--tape-olive)",
-        },
+        cobalt: "var(--cobalt)",
+        skysoft: "var(--skysoft)",
+        deepsea: "var(--deepsea)",
+        skymist: "var(--skymist)",
+        sunsoft: "var(--sunsoft)",
+        slateblue: "var(--slateblue)",
+        tangerine: "var(--tangerine)",
+        ember: "var(--ember)",
+        leaf: "var(--leaf)",
       },
       fontFamily: {
         display: [

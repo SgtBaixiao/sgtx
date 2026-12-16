@@ -5,7 +5,7 @@ import { getViewerFromCookies } from "@/lib/http-auth";
 import { isOwner } from "@/modules/access";
 import { listAllArticlesForOwner } from "@/modules/articles";
 import { StudioShell } from "@/components/studio/StudioShell";
-import { PavementFrame, StampBadge } from "@/components/collage/CollagePrimitives";
+import { CollageFrame, StampBadge } from "@/components/collage/CollagePrimitives";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +27,7 @@ export default async function StudioArticlesPage() {
       <div className="mb-5 flex justify-end">
         <Link
           href="/studio/articles/new"
-          className="border-2 border-ink-primary bg-purple-smoked px-4 py-2 font-mono text-xs text-paper-card shadow-[2px_2px_0_#1C1A21]"
+          className="border-2 border-ink-primary bg-cobalt px-4 py-2 font-mono text-xs text-paper-card shadow-[2px_2px_0_#1B2A41]"
         >
           + 新建原稿
         </Link>
@@ -35,11 +35,11 @@ export default async function StudioArticlesPage() {
 
       <div className="space-y-3">
         {items.length === 0 ? (
-          <PavementFrame className="p-8 text-center">
+          <CollageFrame className="p-8 text-center">
             <p className="font-editorial text-sm text-ink-muted">
               还没有写过文章，点击右上角「新建原稿」开始吧。
             </p>
-          </PavementFrame>
+          </CollageFrame>
         ) : (
           items.map((a) => (
             <div
@@ -49,12 +49,12 @@ export default async function StudioArticlesPage() {
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <StampBadge
-                    tone={a.status === "published" ? "olive" : "silver"}
+                    tone={a.status === "published" ? "leaf" : "sunny"}
                   >
                     {a.status === "published" ? "已发布" : "草稿"}
                   </StampBadge>
                   <StampBadge
-                    tone={a.visibility === "public" ? "ink" : "purple"}
+                    tone={a.visibility === "public" ? "ink" : "cobalt"}
                   >
                     {a.visibility === "public"
                       ? "公开"
@@ -66,7 +66,7 @@ export default async function StudioArticlesPage() {
                     /{a.slug}
                   </span>
                 </div>
-                <h2 className="mt-1.5 font-display text-2xl text-purple-plum">
+                <h2 className="mt-1.5 font-display text-2xl text-deepsea">
                   {a.title}
                 </h2>
               </div>
@@ -82,7 +82,7 @@ export default async function StudioArticlesPage() {
                 )}
                 <Link
                   href={`/studio/articles/${a.id}`}
-                  className="border-2 border-ink-primary bg-purple-mist px-3 py-1.5 font-mono text-xs text-purple-plum"
+                  className="border-2 border-ink-primary bg-skymist px-3 py-1.5 font-mono text-xs text-deepsea"
                 >
                   打开编辑器
                 </Link>

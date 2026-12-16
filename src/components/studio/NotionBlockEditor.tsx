@@ -16,6 +16,7 @@ import {
   Code,
   Heading1,
   Heading2,
+  GripVertical,
   ImagePlus,
   Italic,
   List,
@@ -28,9 +29,10 @@ import {
   Strikethrough,
   Trash2,
 } from "lucide-react";
+import type { Node as PMNode } from "@tiptap/pm/model";
 import { EMPTY_ARTICLE_DOC, type ArticleDoc } from "@/modules/articles/blocks";
 import type { ResourceVisibility } from "@/modules/access";
-import { PavementFrame, StampBadge } from "@/components/collage/CollagePrimitives";
+import { CollageFrame, StampBadge } from "@/components/collage/CollagePrimitives";
 
 interface CircleOption {
   id: string;
@@ -105,6 +107,7 @@ export function NotionBlockEditor({
     top: 32,
     left: 8,
   });
+  const [dragFromIndex, setDragFromIndex] = useState<number | null>(null);
 
   async function uploadImageFile(file: File): Promise<string | null> {
     setUploading(true);
@@ -287,7 +290,8 @@ export function NotionBlockEditor({
         id: "image",
         label: "插入图片",
         hint: "Upload image",
-        run: () => fileInputRef.current?.click(),
+        run: () =>
+          document.getElementById("sgtx-article-image-input")?.click(),
       },
     ];
   }, [editor]);
@@ -329,6 +333,59 @@ export function NotionBlockEditor({
     return () => window.removeEventListener("keydown", onKey, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slashOpen, filteredCommands, slashIndex]);
+
+  function moveTopBlock(fromIndex: number, toIndex: number) {
+    if (!editor) return;
+    const doc = editor.state.doc;
+    if (
+      fromIndex < 0 ||
+      toIndex < 0 ||
+      fromIndex >= doc.childCount ||
+      toIndex >= doc.childCount ||
+      fromIndex === toIndex
+    ) {
+      return;
+    }
+    const nodes: PMNode[] = [];
+    doc.forEach((child) => nodes.push(child));
+    const [moved] = nodes.splice(fromIndex, 1);
+    if (!moved) return;
+    nodes.splice(toIndex, 0, moved);
+    const tr = editor.state.tr.replaceWith(0, doc.content.size, nodes);
+    editor.view.dispatch(tr);
+    editor.commands.focus();
+  }
+
+  function handleBlockDragStart(e: React.DragEvent<HTMLButtonElement>) {
+    if (!editor) return;
+    const index = editor.state.selection.$from.depth >= 1
+      ? editor.state.selection.$from.index(0)
+      : 0;
+    setDragFromIndex(index);
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", String(index));
+  }
+
+  function handleBlockDrop(e: React.DragEvent<HTMLDivElement>) {
+    if (!editor) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const rawIndex =
+      dragFromIndex ?? Number(e.dataTransfer.getData("text/plain"));
+    if (!Number.isInteger(rawIndex)) return;
+    const coords = editor.view.posAtCoords({
+      left: e.clientX,
+      top: e.clientY,
+    });
+    if (!coords) return;
+    const resolved = editor.state.doc.resolve(coords.pos);
+    const targetIndex =
+      resolved.depth >= 1
+        ? resolved.index(0)
+        : Math.min(editor.state.doc.childCount - 1, 0);
+    moveTopBlock(rawIndex, targetIndex);
+    setDragFromIndex(null);
+  }
 
   function moveCurrentTopBlock(direction: -1 | 1) {
     if (!editor) return;
@@ -416,12 +473,15 @@ export function NotionBlockEditor({
 
   async function handleDelete() {
     if (!articleId) return;
+    if (!window.confirm("确定删除这篇文章吗？此操作不可撤销。")) return;
     const res = await fetch(`/api/studio/articles/${articleId}`, {
       method: "DELETE",
     });
     if (res.ok) {
       router.push("/studio/articles");
       router.refresh();
+    } else {
+      setFeedback("删除失败，请稍后重试");
     }
   }
 
@@ -431,14 +491,14 @@ export function NotionBlockEditor({
     <div className="grid gap-6 lg:grid-cols-12">
       {/* Left: Manuscript Block Editor */}
       <div className="lg:col-span-8">
-        <PavementFrame className="p-6 sm:p-8">
+        <CollageFrame className="p-6 sm:p-8">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-ink-primary/30 pb-3">
             <div className="flex flex-wrap items-center gap-1">
               <button
                 type="button"
                 onClick={() => editor?.chain().focus().toggleBold().run()}
                 className={`border border-ink-primary/40 p-1.5 ${
-                  editor?.isActive("bold") ? "bg-purple-mist" : "bg-paper-base"
+                  editor?.isActive("bold") ? "bg-skymist" : "bg-paper-base"
                 }`}
                 title="加粗"
               >
@@ -448,7 +508,7 @@ export function NotionBlockEditor({
                 type="button"
                 onClick={() => editor?.chain().focus().toggleItalic().run()}
                 className={`border border-ink-primary/40 p-1.5 ${
-                  editor?.isActive("italic") ? "bg-purple-mist" : "bg-paper-base"
+                  editor?.isActive("italic") ? "bg-skymist" : "bg-paper-base"
                 }`}
                 title="斜体"
               >
@@ -458,7 +518,7 @@ export function NotionBlockEditor({
                 type="button"
                 onClick={() => editor?.chain().focus().toggleStrike().run()}
                 className={`border border-ink-primary/40 p-1.5 ${
-                  editor?.isActive("strike") ? "bg-purple-mist" : "bg-paper-base"
+                  editor?.isActive("strike") ? "bg-skymist" : "bg-paper-base"
                 }`}
                 title="删除线"
               >
@@ -469,7 +529,7 @@ export function NotionBlockEditor({
                 onClick={() => editor?.chain().focus().toggleHeading({ level: 1 }).run()}
                 className={`border border-ink-primary/40 p-1.5 ${
                   editor?.isActive("heading", { level: 1 })
-                    ? "bg-purple-mist"
+                    ? "bg-skymist"
                     : "bg-paper-base"
                 }`}
                 title="大标题"
@@ -481,7 +541,7 @@ export function NotionBlockEditor({
                 onClick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()}
                 className={`border border-ink-primary/40 p-1.5 ${
                   editor?.isActive("heading", { level: 2 })
-                    ? "bg-purple-mist"
+                    ? "bg-skymist"
                     : "bg-paper-base"
                 }`}
                 title="小标题"
@@ -493,7 +553,7 @@ export function NotionBlockEditor({
                 onClick={() => editor?.chain().focus().toggleBlockquote().run()}
                 className={`border border-ink-primary/40 p-1.5 ${
                   editor?.isActive("blockquote")
-                    ? "bg-purple-mist"
+                    ? "bg-skymist"
                     : "bg-paper-base"
                 }`}
                 title="引用"
@@ -554,6 +614,18 @@ export function NotionBlockEditor({
             <div className="flex items-center gap-1">
               <button
                 type="button"
+                draggable
+                data-testid="block-drag-handle"
+                onDragStart={handleBlockDragStart}
+                onDragEnd={() => setDragFromIndex(null)}
+                className="cursor-grab border border-ink-primary/40 bg-paper-aged p-1.5 active:cursor-grabbing"
+                title="抓住拖动可排序当前块"
+                aria-label="拖拽排序当前块"
+              >
+                <GripVertical className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
                 onClick={() => moveCurrentTopBlock(-1)}
                 className="border border-ink-primary/40 bg-paper-aged p-1.5 font-mono text-[11px]"
                 title="当前块上移"
@@ -571,7 +643,7 @@ export function NotionBlockEditor({
               <button
                 type="button"
                 onClick={deleteCurrentTopBlock}
-                className="border border-ink-primary/40 bg-paper-aged p-1.5 text-pavement-rust"
+                className="border border-ink-primary/40 bg-paper-aged p-1.5 text-ember"
                 title="删除当前块"
               >
                 <Trash2 className="h-3.5 w-3.5" />
@@ -580,6 +652,7 @@ export function NotionBlockEditor({
           </div>
 
           <input
+            id="sgtx-article-image-input"
             ref={fileInputRef}
             type="file"
             accept="image/jpeg,image/png,image/webp,image/gif"
@@ -600,16 +673,27 @@ export function NotionBlockEditor({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="在这里写下文章标题…"
-            className="mb-4 w-full border-b-2 border-ink-primary/30 bg-transparent pb-2 font-display text-4xl text-purple-plum placeholder:text-ink-muted/50 focus:border-purple-smoked focus:outline-none"
+            className="mb-4 w-full border-b-2 border-ink-primary/30 bg-transparent pb-2 font-display text-4xl text-deepsea placeholder:text-ink-muted/50 focus:border-cobalt focus:outline-none"
           />
 
           {uploading && (
-            <p className="mb-2 font-mono text-xs text-purple-smoked">
+            <p className="mb-2 font-mono text-xs text-cobalt">
               正在压缩并加密存储图片…
             </p>
           )}
 
-          <div ref={editorContainerRef} className="relative">
+          <div
+            ref={editorContainerRef}
+            className="relative"
+            onDragOverCapture={(e) => {
+              if (dragFromIndex !== null) {
+                e.preventDefault();
+                e.stopPropagation();
+                e.dataTransfer.dropEffect = "move";
+              }
+            }}
+            onDropCapture={handleBlockDrop}
+          >
             <EditorContent editor={editor} />
 
             {slashOpen && filteredCommands.length > 0 && (
@@ -628,8 +712,8 @@ export function NotionBlockEditor({
                     onClick={() => clearSlashTriggerAndRun(cmd.run)}
                     className={`flex w-full items-center justify-between px-2.5 py-1.5 text-left font-editorial text-sm ${
                       idx === slashIndex
-                        ? "bg-purple-smoked text-paper-card"
-                        : "hover:bg-purple-mist"
+                        ? "bg-cobalt text-paper-card"
+                        : "hover:bg-skymist"
                     }`}
                   >
                     <span>{cmd.label}</span>
@@ -641,14 +725,14 @@ export function NotionBlockEditor({
               </div>
             )}
           </div>
-        </PavementFrame>
+        </CollageFrame>
       </div>
 
       {/* Right: Archive Drawer (Metadata & Visibility Policy) */}
       <div className="space-y-4 lg:col-span-4">
-        <PavementFrame className="p-5">
+        <CollageFrame className="p-5">
           <div className="flex items-center justify-between">
-            <StampBadge tone={status === "published" ? "olive" : "silver"}>
+            <StampBadge tone={status === "published" ? "leaf" : "sunny"}>
               {status === "published" ? "已发布" : "草稿箱"}
             </StampBadge>
             {articleId && status === "published" && (
@@ -656,7 +740,7 @@ export function NotionBlockEditor({
                 href={`/articles/${encodeURIComponent(slug)}`}
                 target="_blank"
                 rel="noreferrer"
-                className="font-mono text-xs text-purple-plum underline"
+                className="font-mono text-xs text-deepsea underline"
               >
                 前台查看 →
               </a>
@@ -664,7 +748,7 @@ export function NotionBlockEditor({
           </div>
 
           {feedback && (
-            <p className="mt-3 border border-purple-smoked bg-purple-mist px-3 py-1.5 font-mono text-xs text-purple-plum">
+            <p className="mt-3 border border-cobalt bg-skymist px-3 py-1.5 font-mono text-xs text-deepsea">
               {feedback}
             </p>
           )}
@@ -711,7 +795,7 @@ export function NotionBlockEditor({
                     key={val}
                     className={`flex cursor-pointer items-center gap-2 border px-2.5 py-1.5 font-mono text-xs ${
                       visibility === val
-                        ? "border-ink-primary bg-purple-mist text-purple-plum"
+                        ? "border-ink-primary bg-skymist text-deepsea"
                         : "border-ink-primary/30 bg-paper-base"
                     }`}
                   >
@@ -754,7 +838,7 @@ export function NotionBlockEditor({
                             }
                             className={`border px-2 py-0.5 font-mono text-[11px] ${
                               checked
-                                ? "border-ink-primary bg-purple-smoked text-paper-card"
+                                ? "border-ink-primary bg-cobalt text-paper-card"
                                 : "border-ink-primary/35 bg-paper-base"
                             }`}
                           >
@@ -791,7 +875,7 @@ export function NotionBlockEditor({
                             }
                             className={`border px-2 py-0.5 font-mono text-[11px] ${
                               checked
-                                ? "border-ink-primary bg-purple-plum text-paper-card"
+                                ? "border-ink-primary bg-deepsea text-paper-card"
                                 : "border-ink-primary/35 bg-paper-base"
                             }`}
                           >
@@ -810,7 +894,7 @@ export function NotionBlockEditor({
                 type="button"
                 disabled={saving}
                 onClick={() => handleSave("published")}
-                className="inline-flex items-center justify-center gap-1.5 border-2 border-ink-primary bg-purple-smoked py-2 font-mono text-xs text-paper-card shadow-[2px_2px_0_#1C1A21] disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-1.5 border-2 border-ink-primary bg-cobalt py-2 font-mono text-xs text-paper-card shadow-[2px_2px_0_#1B2A41] disabled:opacity-60"
               >
                 <Send className="h-3.5 w-3.5" />
                 <span>{saving ? "保存中..." : "发布文章"}</span>
@@ -828,7 +912,7 @@ export function NotionBlockEditor({
                 <button
                   type="button"
                   onClick={handleDelete}
-                  className="mt-2 inline-flex items-center justify-center gap-1 border border-pavement-rust py-1.5 font-mono text-xs text-pavement-rust"
+                  className="mt-2 inline-flex items-center justify-center gap-1 border border-ember py-1.5 font-mono text-xs text-ember"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   <span>删除文章</span>
@@ -836,7 +920,7 @@ export function NotionBlockEditor({
               )}
             </div>
           </div>
-        </PavementFrame>
+        </CollageFrame>
       </div>
     </div>
   );

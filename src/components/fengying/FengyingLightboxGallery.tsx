@@ -90,10 +90,10 @@ export function FengyingLightboxGallery({ photos }: { photos: PhotoDto[] }) {
         ))}
       </div>
 
-      {/* Pavement CorrugatedMat Lightbox */}
+      {/* Bright corrugated mat lightbox */}
       {activePhoto && activeIndex !== null && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-purple-plum/75 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-deepsea/75 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           onClick={() => setActiveIndex(null)}
@@ -112,7 +112,7 @@ export function FengyingLightboxGallery({ photos }: { photos: PhotoDto[] }) {
                   <button
                     type="button"
                     onClick={() => setActiveIndex(null)}
-                    className="border border-ink-primary bg-paper-aged p-1.5 hover:bg-purple-mist"
+                    className="border border-ink-primary bg-paper-aged p-1.5 hover:bg-skymist"
                     aria-label="关闭大图"
                   >
                     <X className="h-4 w-4" />
@@ -142,7 +142,7 @@ export function FengyingLightboxGallery({ photos }: { photos: PhotoDto[] }) {
                             (activeIndex - 1 + photos.length) % photos.length
                           )
                         }
-                        className="border-2 border-ink-primary bg-paper-aged p-1.5 hover:bg-purple-mist"
+                        className="border-2 border-ink-primary bg-paper-aged p-1.5 hover:bg-skymist"
                         aria-label="上一张"
                       >
                         <ChevronLeft className="h-4 w-4" />
@@ -152,7 +152,7 @@ export function FengyingLightboxGallery({ photos }: { photos: PhotoDto[] }) {
                         onClick={() =>
                           setActiveIndex((activeIndex + 1) % photos.length)
                         }
-                        className="border-2 border-ink-primary bg-paper-aged p-1.5 hover:bg-purple-mist"
+                        className="border-2 border-ink-primary bg-paper-aged p-1.5 hover:bg-skymist"
                         aria-label="下一张"
                       >
                         <ChevronRight className="h-4 w-4" />

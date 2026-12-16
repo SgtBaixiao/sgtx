@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { CornerDownRight, MessageSquare } from "lucide-react";
 import type { CommentDto } from "@/modules/comments";
 import type { ClientViewer } from "@/components/auth/TopRightAuthBar";
-import { PavementFrame, StampBadge } from "@/components/collage/CollagePrimitives";
+import { CollageFrame, StampBadge } from "@/components/collage/CollagePrimitives";
 
 export function ArticleCommentsSection({
   slug,
@@ -77,11 +77,11 @@ export function ArticleCommentsSection({
 
   return (
     <section className="mt-10" aria-label="文章评论区">
-      <PavementFrame className="p-6 sm:p-8">
+      <CollageFrame className="p-6 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-ink-primary/40 pb-3">
           <div className="flex items-center gap-2">
-            <MessageSquare className="h-4 w-4 text-purple-smoked" />
-            <h2 className="font-display text-2xl text-purple-plum">
+            <MessageSquare className="h-4 w-4 text-cobalt" />
+            <h2 className="font-display text-2xl text-deepsea">
               页边留言 ({comments.length})
             </h2>
           </div>
@@ -106,7 +106,7 @@ export function ArticleCommentsSection({
           />
 
           {replyTo && (
-            <div className="flex items-center justify-between border border-purple-smoked bg-purple-mist px-3 py-1.5 font-mono text-xs text-purple-plum">
+            <div className="flex items-center justify-between border border-cobalt bg-skymist px-3 py-1.5 font-mono text-xs text-deepsea">
               <span>正在回复：{replyTo.name}</span>
               <button
                 type="button"
@@ -130,7 +130,7 @@ export function ArticleCommentsSection({
                 value={guestName}
                 onChange={(e) => setGuestName(e.target.value)}
                 placeholder="怎么称呼你？"
-                className="w-full max-w-xs border-2 border-ink-primary bg-paper-base px-3 py-1.5 font-editorial text-sm focus:border-purple-smoked focus:outline-none"
+                className="w-full max-w-xs border-2 border-ink-primary bg-paper-base px-3 py-1.5 font-editorial text-sm focus:border-cobalt focus:outline-none"
               />
             </div>
           )}
@@ -146,17 +146,17 @@ export function ArticleCommentsSection({
               value={body}
               onChange={(e) => setBody(e.target.value)}
               placeholder="留下一句读后感…"
-              className="w-full border-2 border-ink-primary bg-paper-base px-3 py-2 font-editorial text-sm focus:border-purple-smoked focus:outline-none"
+              className="w-full border-2 border-ink-primary bg-paper-base px-3 py-2 font-editorial text-sm focus:border-cobalt focus:outline-none"
             />
           </div>
 
           {error && (
-            <p className="border border-pavement-rust bg-pavement-rust/10 px-3 py-1.5 font-mono text-xs text-pavement-rust">
+            <p className="border border-ember bg-ember/10 px-3 py-1.5 font-mono text-xs text-ember">
               {error}
             </p>
           )}
           {notice && (
-            <p className="border border-purple-smoked bg-purple-mist px-3 py-1.5 font-mono text-xs text-purple-plum">
+            <p className="border border-cobalt bg-skymist px-3 py-1.5 font-mono text-xs text-deepsea">
               {notice}
             </p>
           )}
@@ -164,7 +164,7 @@ export function ArticleCommentsSection({
           <button
             type="submit"
             disabled={submitting}
-            className="border-2 border-ink-primary bg-purple-smoked px-4 py-2 font-mono text-xs text-paper-card shadow-[2px_2px_0_#1C1A21] disabled:opacity-60"
+            className="border-2 border-ink-primary bg-cobalt px-4 py-2 font-mono text-xs text-paper-card shadow-[2px_2px_0_#1B2A41] disabled:opacity-60"
           >
             {submitting ? "递送中..." : replyTo ? "贴上回复" : "贴上留言"}
           </button>
@@ -184,14 +184,14 @@ export function ArticleCommentsSection({
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="font-display text-lg text-purple-plum">
+                    <span className="font-display text-lg text-deepsea">
                       {c.authorDisplayName}
                     </span>
                     {c.authorRole === "owner" && (
-                      <StampBadge tone="purple">站主</StampBadge>
+                      <StampBadge tone="cobalt">站主</StampBadge>
                     )}
                     {c.authorRole === "member" && (
-                      <StampBadge tone="silver">成员</StampBadge>
+                      <StampBadge tone="sunny">成员</StampBadge>
                     )}
                     <span className="font-mono text-[11px] text-ink-muted">
                       {new Date(c.createdAt).toLocaleString("zh-CN")}
@@ -202,7 +202,7 @@ export function ArticleCommentsSection({
                     onClick={() =>
                       setReplyTo({ id: c.id, name: c.authorDisplayName })
                     }
-                    className="inline-flex items-center gap-1 font-mono text-xs text-purple-smoked hover:underline"
+                    className="inline-flex items-center gap-1 font-mono text-xs text-cobalt hover:underline"
                   >
                     <CornerDownRight className="h-3 w-3" />
                     <span>回复</span>
@@ -214,21 +214,21 @@ export function ArticleCommentsSection({
                 </p>
 
                 {c.replies.length > 0 && (
-                  <div className="mt-3 space-y-2 border-l-2 border-purple-dusk pl-4">
+                  <div className="mt-3 space-y-2 border-l-2 border-skysoft pl-4">
                     {c.replies.map((r) => (
                       <div
                         key={r.id}
                         className="border border-ink-primary/40 bg-paper-card p-3"
                       >
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-display text-base text-purple-plum">
+                          <span className="font-display text-base text-deepsea">
                             {r.authorDisplayName}
                           </span>
                           {r.authorRole === "owner" && (
-                            <StampBadge tone="purple">站主</StampBadge>
+                            <StampBadge tone="cobalt">站主</StampBadge>
                           )}
                           {r.authorRole === "member" && (
-                            <StampBadge tone="silver">成员</StampBadge>
+                            <StampBadge tone="sunny">成员</StampBadge>
                           )}
                           <span className="font-mono text-[11px] text-ink-muted">
                             {new Date(r.createdAt).toLocaleString("zh-CN")}
@@ -245,7 +245,7 @@ export function ArticleCommentsSection({
             ))
           )}
         </div>
-      </PavementFrame>
+      </CollageFrame>
     </section>
   );
 }

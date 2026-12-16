@@ -5,7 +5,7 @@ import { listVisibleAlbums } from "@/modules/albums";
 import { SiteHeader } from "@/components/collage/SiteHeader";
 import {
   CorrugatedMat,
-  SilverPaperclip,
+  Paperclip,
   StampBadge,
   VintageTicketStub,
 } from "@/components/collage/CollagePrimitives";
@@ -34,14 +34,14 @@ export default async function FengyingListPage() {
 
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-8">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b-2 border-ink-primary pb-4">
-          <h1 className="font-display text-5xl font-extrabold text-purple-plum sm:text-6xl">
+          <h1 className="font-display text-5xl font-extrabold text-deepsea sm:text-6xl">
             缝影
           </h1>
 
           {viewer?.role === "owner" && (
             <Link
               href="/studio/fengying"
-              className="border-2 border-ink-primary bg-purple-smoked px-4 py-2 font-mono text-xs font-bold text-paper-card shadow-[2px_2px_0_#18141E]"
+              className="border-2 border-ink-primary bg-cobalt px-4 py-2 font-mono text-xs font-bold text-paper-card shadow-[2px_2px_0_#1B2A41]"
             >
               管理「缝影」 →
             </Link>
@@ -49,7 +49,7 @@ export default async function FengyingListPage() {
         </div>
 
         {albums.length === 0 ? (
-          <VintageTicketStub serial="EMPTY" stubLabel="02" tone="silver">
+          <VintageTicketStub serial="EMPTY" stubLabel="02" tone="sunny">
             <p className="py-4 text-center font-editorial text-sm text-ink-muted">
               暂无可浏览的相册。
             </p>
@@ -65,7 +65,7 @@ export default async function FengyingListPage() {
                 <VintageTicketStub
                   serial={`FY.${String(idx + 1).padStart(2, "0")}`}
                   stubLabel="FILM"
-                  tone={idx % 2 === 0 ? "paper" : "silver"}
+                  tone={idx % 2 === 0 ? "paper" : "sunny"}
                   tilt={
                     idx % 3 === 0 ? -1.1 : idx % 3 === 1 ? 0.9 : -0.5
                   }
@@ -74,7 +74,7 @@ export default async function FengyingListPage() {
                   boiling
                 >
                   {idx % 2 === 0 && (
-                    <SilverPaperclip
+                    <Paperclip
                       rotate={-10}
                       className="absolute -right-2 -top-6 z-20"
                     />
@@ -97,22 +97,22 @@ export default async function FengyingListPage() {
                   </CorrugatedMat>
 
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] font-bold text-crimson-indie">
+                    <span className="font-mono text-[11px] font-bold text-tangerine">
                       {album.photoCount} FRAMES
                     </span>
                     {album.visibility !== "public" && (
                       <StampBadge
                         tone={
                           album.visibility === "private"
-                            ? "crimson"
-                            : "purple"
+                            ? "tangerine"
+                            : "cobalt"
                         }
                       >
                         {album.visibility === "private" ? "仅站主" : "圈层限定"}
                       </StampBadge>
                     )}
                   </div>
-                  <h2 className="mt-1 font-display text-2xl font-bold text-purple-plum">
+                  <h2 className="mt-1 font-display text-2xl font-bold text-deepsea">
                     {album.title}
                   </h2>
                 </VintageTicketStub>

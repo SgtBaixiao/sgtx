@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Disc3, Upload } from "lucide-react";
 import type { TurntableSlotDto } from "@/modules/turntable";
-import { CorrugatedMat, PavementFrame, StampBadge } from "@/components/collage/CollagePrimitives";
+import { CorrugatedMat, CollageFrame, StampBadge } from "@/components/collage/CollagePrimitives";
 
 export function TurntableEditor({
   initialSlots,
@@ -76,16 +76,16 @@ export function TurntableEditor({
   return (
     <div className="space-y-6">
       {notice && (
-        <div className="border-2 border-purple-smoked bg-purple-mist px-4 py-2 font-mono text-xs text-purple-plum">
+        <div className="border-2 border-cobalt bg-skymist px-4 py-2 font-mono text-xs text-deepsea">
           {notice}
         </div>
       )}
 
       <div className="grid gap-6 md:grid-cols-2">
         {slots.map((slot) => (
-          <PavementFrame key={slot.slotKey} className="p-5">
+          <CollageFrame key={slot.slotKey} className="p-5">
             <div className="flex items-center justify-between">
-              <StampBadge tone="purple">
+              <StampBadge tone="cobalt">
                 <Disc3 className="h-3 w-3" />
                 <span>
                   {slot.slotKey === "daily" ? "今日唱片位" : "本周唱片位"}
@@ -110,7 +110,7 @@ export function TurntableEditor({
               </CorrugatedMat>
 
               <div className="space-y-2">
-                <label className="inline-flex cursor-pointer items-center gap-1.5 border-2 border-ink-primary silver-sheen px-3 py-1.5 font-mono text-xs text-ink-primary">
+                <label className="inline-flex cursor-pointer items-center gap-1.5 border-2 border-ink-primary sunny-sheen px-3 py-1.5 font-mono text-xs text-ink-primary">
                   <Upload className="h-3.5 w-3.5" />
                   <span>上传唱片封面</span>
                   <input
@@ -129,7 +129,7 @@ export function TurntableEditor({
                     onClick={() =>
                       updateField(slot.slotKey, "coverMediaId", null)
                     }
-                    className="block font-mono text-[11px] text-pavement-rust underline"
+                    className="block font-mono text-[11px] text-ember underline"
                   >
                     恢复默认几何唱片封面
                   </button>
@@ -187,12 +187,12 @@ export function TurntableEditor({
                 type="button"
                 disabled={savingKey === slot.slotKey}
                 onClick={() => handleSave(slot)}
-                className="w-full border-2 border-ink-primary bg-purple-smoked py-2 font-mono text-xs text-paper-card shadow-[2px_2px_0_#1C1A21]"
+                className="w-full border-2 border-ink-primary bg-cobalt py-2 font-mono text-xs text-paper-card shadow-[2px_2px_0_#1B2A41]"
               >
                 {savingKey === slot.slotKey ? "保存中..." : "保存此唱片展位"}
               </button>
             </div>
-          </PavementFrame>
+          </CollageFrame>
         ))}
       </div>
     </div>

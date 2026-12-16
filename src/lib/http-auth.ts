@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import type { NextRequest, NextResponse } from "next/server";
+import { isIP } from "node:net";
 import { getDb } from "@/db";
 import { resolveSession } from "@/modules/auth";
 import {
@@ -45,17 +46,43 @@ export function clearSessionCookie(res: NextResponse): void {
   });
 }
 
-export function getClientIp(req: NextRequest): string {
+export function getClientIp(req: { headers: Headers }): string {
+  const realIp = req.headers.get("x-real-ip")?.trim();
+  if (realIp && isIP(realIp)) {
+    return realIp;
+  }
   const forwarded = req.headers.get("x-forwarded-for");
   if (forwarded) {
-    return forwarded.split(",")[0]?.trim() || "unknown";
+    // 反向代理会把真实对端地址追加在右侧；取最右侧有效地址，避免客户端伪造首项绕过频控。
+    const candidates = forwarded
+      .split(",")
+      .map((value) => value.trim())
+      .filter(Boolean);
+    for (let i = candidates.length - 1; i >= 0; i--) {
+      const candidate = candidates[i];
+      if (candidate && isIP(candidate)) {
+        return candidate;
+      }
+    }
   }
-  return req.headers.get("x-real-ip") ?? "unknown";
+  return "unknown";
 }
 
 export function jsonErrorResponse(err: unknown) {
   if (err instanceof ValidationError) {
     return Response.json({ error: err.message }, { status: 400 });
+  }
+  if (err instanceof SyntaxError) {
+    return Response.json({ error: "请求体格式无效" }, { status: 400 });
+  }
+  if (
+    typeof err === "object" &&
+    err !== null &&
+    "code" in err &&
+    typeof (err as { code?: unknown }).code === "string" &&
+    (err as { code: string }).code.startsWith("SQLITE_CONSTRAINT")
+  ) {
+    return Response.json({ error: "关联数据不存在或参数无效" }, { status: 400 });
   }
   if (err instanceof ForbiddenError) {
     return Response.json({ error: err.message }, { status: 403 });

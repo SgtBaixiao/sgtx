@@ -24,7 +24,7 @@ function renderInlineMarks(node: BlockNode, key: React.Key): React.ReactNode {
           href={href}
           target={href.startsWith("http") ? "_blank" : undefined}
           rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
-          className="border-b border-purple-smoked text-purple-plum underline decoration-purple-dusk underline-offset-4 hover:bg-purple-mist"
+          className="border-b border-cobalt text-deepsea underline decoration-skysoft underline-offset-4 hover:bg-skymist"
         >
           {content}
         </a>
@@ -99,7 +99,7 @@ function renderBlock(node: BlockNode, key: React.Key): React.ReactNode {
             aria-hidden="true"
             className={`mt-1.5 inline-flex h-4 w-4 shrink-0 items-center justify-center border border-ink-primary font-mono text-[10px] ${
               checked
-                ? "bg-purple-smoked text-paper-card"
+                ? "bg-cobalt text-paper-card"
                 : "bg-paper-card text-transparent"
             }`}
           >
@@ -121,7 +121,7 @@ function renderBlock(node: BlockNode, key: React.Key): React.ReactNode {
       return (
         <hr
           key={key}
-          className="my-8 border-0 border-t-2 border-dashed border-silver-pewter"
+          className="my-8 border-0 border-t-2 border-dashed border-slateblue"
         />
       );
     case "hardBreak":

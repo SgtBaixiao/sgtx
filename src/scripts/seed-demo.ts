@@ -14,6 +14,7 @@ import { reviewLetter, submitLetter } from "@/modules/letters";
 import { addPhotoToAlbum, saveAlbum } from "@/modules/albums";
 import { getMediaStore } from "@/modules/media/store";
 import { updateTurntableSlot } from "@/modules/turntable";
+import { assertDemoSeedAllowed } from "@/lib/seed-guard";
 
 async function makeCollageSamplePng(
   bg: { r: number; g: number; b: number },
@@ -25,16 +26,17 @@ async function makeCollageSamplePng(
   const svg = `
   <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
     <rect width="100%" height="100%" fill="rgb(${bg.r},${bg.g},${bg.b})" />
-    <rect x="44" y="44" width="${width - 88}" height="${height - 88}" fill="none" stroke="#1C1A21" stroke-width="6" />
-    <rect x="56" y="56" width="${width - 112}" height="${height - 112}" fill="none" stroke="#7A2E2E" stroke-width="3" stroke-dasharray="14 8" />
+    <rect x="44" y="44" width="${width - 88}" height="${height - 88}" fill="none" stroke="#1B2A41" stroke-width="6" />
+    <rect x="56" y="56" width="${width - 112}" height="${height - 112}" fill="none" stroke="#C2410C" stroke-width="3" stroke-dasharray="14 8" />
     <polygon points="120,${height - 180} ${width / 2},180 ${width - 120},${height - 180}" fill="${accent}" opacity="0.88" />
-    <circle cx="${width * 0.65}" cy="${height * 0.35}" r="90" fill="#C5C9D1" stroke="#1C1A21" stroke-width="6" />
-    <text x="${width / 2}" y="${height - 95}" font-family="serif" font-size="36" fill="#FAF7F0" text-anchor="middle">${label}</text>
+    <circle cx="${width * 0.65}" cy="${height * 0.35}" r="90" fill="#FFE08A" stroke="#1B2A41" stroke-width="6" />
+    <text x="${width / 2}" y="${height - 95}" font-family="serif" font-size="36" fill="#FFFDF6" text-anchor="middle">${label}</text>
   </svg>`;
   return sharp(Buffer.from(svg)).png().toBuffer();
 }
 
 async function main() {
+  assertDemoSeedAllowed();
   const { db, close } = getDbHandle();
   const mediaStore = getMediaStore();
 
@@ -104,7 +106,7 @@ async function main() {
 
     // 1. Public & Restricted Articles
     saveArticle(db, ownerViewer, {
-      title: "在紫银与纸纹之间开一家孤心俱乐部",
+      title: "在晴天与纸纹之间开一家孤心俱乐部",
       slug: "welcome-to-lonely-hearts-club",
       status: "published",
       visibility: "public",
@@ -114,14 +116,14 @@ async function main() {
           {
             type: "heading",
             attrs: { level: 2 },
-            content: [{ type: "text", text: "紫银红与旧纸拼贴档案" }],
+            content: [{ type: "text", text: "晴空蓝、向日葵黄与旧纸拼贴档案" }],
           },
           {
             type: "paragraph",
             content: [
               {
                 type: "text",
-                text: "以烟熏紫、锡箔银与绯红拼贴而成，向 Pavement《Crooked Rain, Crooked Rain》致敬。",
+                text: "以晴空蓝、向日葵黄、橘色与草叶绿拼贴而成，像一本晒过太阳的手账。",
               },
             ],
           },
@@ -199,7 +201,7 @@ async function main() {
     const l1 = submitLetter(db, null, {
       senderName: "路过听歌的人",
       contact: "hidden@example.com",
-      body: "从朋友那里收到地址，很喜欢紫银旧纸和瓦楞纸边框的搭配。",
+      body: "从朋友那里收到地址，很喜欢明快旧纸和瓦楞纸边框的搭配。",
       allowPublic: true,
     });
     reviewLetter(db, ownerViewer, l1.id, {
@@ -211,35 +213,35 @@ async function main() {
     const existingAlbum = db
       .select({ id: albums.id })
       .from(albums)
-      .where(eq(albums.slug, "violet-silver-afternoons"))
+      .where(eq(albums.slug, "sunny-afternoons"))
       .limit(1)
       .get();
 
     if (!existingAlbum) {
       const publicAlbum = saveAlbum(db, ownerViewer, {
-        title: "紫银色的下午",
-        slug: "violet-silver-afternoons",
-        description: "公开的「缝影」实验拼贴样卷，点击可打开瓦楞相框灯箱。",
+        title: "晴天的下午",
+        slug: "sunny-afternoons",
+        description: "公开的「缝影」明快拼贴样卷，点击可打开相框灯箱。",
         visibility: "public",
       });
 
       const p1 = await makeCollageSamplePng(
-        { r: 107, g: 91, b: 149 },
-        "#EAE3D5",
+        { r: 47, g: 128, b: 237 },
+        "#FFF2C2",
         "FENGYING · 01",
         720,
         960
       );
       const p2 = await makeCollageSamplePng(
-        { r: 61, g: 43, b: 86 },
-        "#A697C4",
+        { r: 255, g: 211, b: 77 },
+        "#7FC8FF",
         "CROOKED RAIN · 02",
         900,
         680
       );
       const p3 = await makeCollageSamplePng(
-        { r: 122, g: 46, b: 46 },
-        "#E6E0F0",
+        { r: 232, g: 89, b: 12 },
+        "#E3F2FF",
         "SILVER FOIL · 03",
         760,
         880
@@ -247,17 +249,17 @@ async function main() {
 
       await addPhotoToAlbum(db, mediaStore, ownerViewer, publicAlbum.id, {
         buffer: p1,
-        caption: "暮紫色窗台与锡箔反光",
+        caption: "晴空蓝窗台与向日葵反光",
         takenAt: "2026.02",
       });
       await addPhotoToAlbum(db, mediaStore, ownerViewer, publicAlbum.id, {
         buffer: p2,
-        caption: "录音室门口的瓦楞纸剪影",
+        caption: "录音室门口的暖黄剪影",
         takenAt: "2026.03",
       });
       await addPhotoToAlbum(db, mediaStore, ownerViewer, publicAlbum.id, {
         buffer: p3,
-        caption: "铁锈红边框下的余晖",
+        caption: "橘色边框下的余晖",
         takenAt: "2026.03",
       });
 
@@ -269,8 +271,8 @@ async function main() {
         allowedCircleIds: [friendsCircle.id],
       });
       const p4 = await makeCollageSamplePng(
-        { r: 91, g: 84, b: 102 },
-        "#C5C9D1",
+        { r: 47, g: 164, b: 107 },
+        "#FFE08A",
         "FRIENDS ONLY",
         800,
         800
@@ -291,7 +293,7 @@ async function main() {
     });
     updateTurntableSlot(db, ownerViewer, "weekly", {
       labelTop: "本周，反复想起",
-      title: "Silver & Dusk Loops",
+      title: "Sunny & Blue Loops",
       artist: "Sgt.X Club Tape",
       note: "低帧颗粒、旧纸摩擦声，和深夜还没写完的草稿。",
     });

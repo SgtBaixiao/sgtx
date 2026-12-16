@@ -143,12 +143,12 @@ describe("Slice 02 — Auth, Invites, Circles & Visibility Policy", () => {
     const circleA = createCircle(db, owner, { name: "圈层A" });
     const circleB = createCircle(db, owner, { name: "圈层B" });
 
-    const plainMember = createMemberDirect(db, owner, {
+    createMemberDirect(db, owner, {
       username: "plain",
       displayName: "Plain",
       password: "password-123",
     });
-    const circleAMember = createMemberDirect(db, owner, {
+    createMemberDirect(db, owner, {
       username: "circleA",
       displayName: "CircleA",
       password: "password-123",
@@ -159,7 +159,7 @@ describe("Slice 02 — Auth, Invites, Circles & Visibility Policy", () => {
       displayName: "Special",
       password: "password-123",
     });
-    const partnerMember = createMemberDirect(db, owner, {
+    createMemberDirect(db, owner, {
       username: "partner",
       displayName: "Partner",
       password: "password-123",

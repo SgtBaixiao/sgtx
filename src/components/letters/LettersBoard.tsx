@@ -74,13 +74,13 @@ export function LettersBoard({
         >
           <WaxSeal label="✉" className="absolute -right-2 -top-2 z-20" />
           <div className="flex items-center gap-2">
-            <StampBadge tone="purple">
+            <StampBadge tone="cobalt">
               <Mail className="h-3 w-3" />
               <span>来信</span>
             </StampBadge>
           </div>
 
-          <h2 className="mt-3 font-display text-3xl font-bold text-purple-plum">
+          <h2 className="mt-3 font-display text-3xl font-bold text-deepsea">
             寄信给 SgtX
           </h2>
 
@@ -106,7 +106,7 @@ export function LettersBoard({
                 value={senderName}
                 onChange={(e) => setSenderName(e.target.value)}
                 placeholder="怎么落款？"
-                className="w-full border-2 border-ink-primary bg-paper-base px-3 py-2 font-editorial text-sm focus:border-purple-smoked focus:outline-none"
+                className="w-full border-2 border-ink-primary bg-paper-base px-3 py-2 font-editorial text-sm focus:border-cobalt focus:outline-none"
               />
             </div>
 
@@ -120,7 +120,7 @@ export function LettersBoard({
                 value={contact}
                 onChange={(e) => setContact(e.target.value)}
                 placeholder="邮箱 / 微信号 / 可不填"
-                className="w-full border-2 border-ink-primary bg-paper-base px-3 py-2 font-editorial text-sm focus:border-purple-smoked focus:outline-none"
+                className="w-full border-2 border-ink-primary bg-paper-base px-3 py-2 font-editorial text-sm focus:border-cobalt focus:outline-none"
               />
             </div>
 
@@ -135,7 +135,7 @@ export function LettersBoard({
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
                 placeholder="展信佳…"
-                className="w-full border-2 border-ink-primary bg-paper-base px-3 py-2 font-editorial text-sm leading-relaxed focus:border-purple-smoked focus:outline-none"
+                className="w-full border-2 border-ink-primary bg-paper-base px-3 py-2 font-editorial text-sm leading-relaxed focus:border-cobalt focus:outline-none"
               />
             </div>
 
@@ -152,12 +152,12 @@ export function LettersBoard({
             </label>
 
             {error && (
-              <p className="border border-pavement-rust bg-pavement-rust/10 px-3 py-2 font-mono text-xs text-pavement-rust">
+              <p className="border border-ember bg-ember/10 px-3 py-2 font-mono text-xs text-ember">
                 {error}
               </p>
             )}
             {notice && (
-              <p className="border border-purple-smoked bg-purple-mist px-3 py-2 font-mono text-xs text-purple-plum">
+              <p className="border border-cobalt bg-skymist px-3 py-2 font-mono text-xs text-deepsea">
                 {notice}
               </p>
             )}
@@ -165,7 +165,7 @@ export function LettersBoard({
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex w-full items-center justify-center gap-2 border-2 border-ink-primary bg-purple-smoked py-2.5 font-mono text-xs font-bold text-paper-card shadow-[3px_3px_0_#18141E] disabled:opacity-60"
+              className="inline-flex w-full items-center justify-center gap-2 border-2 border-ink-primary bg-cobalt py-2.5 font-mono text-xs font-bold text-paper-card shadow-[3px_3px_0_#1B2A41] disabled:opacity-60"
             >
               <Send className="h-3.5 w-3.5" />
               <span>{submitting ? "投递中..." : "封口投递"}</span>
@@ -177,16 +177,16 @@ export function LettersBoard({
       {/* Right: Public Letter Wall Ticket Stubs */}
       <div className="space-y-5 lg:col-span-7">
         <div className="flex items-end justify-between border-b-2 border-ink-primary pb-2">
-          <h2 className="font-display text-3xl font-extrabold text-purple-plum">
+          <h2 className="font-display text-3xl font-extrabold text-deepsea">
             回信墙
           </h2>
-          <span className="font-mono text-xs font-bold text-crimson-indie">
+          <span className="font-mono text-xs font-bold text-tangerine">
             {initialPublicLetters.length} LETTERS
           </span>
         </div>
 
         {initialPublicLetters.length === 0 ? (
-          <VintageTicketStub serial="EMPTY" stubLabel="WALL" tone="mist">
+          <VintageTicketStub serial="EMPTY" stubLabel="WALL" tone="skymist">
             <p className="py-4 text-center font-editorial text-sm text-ink-muted">
               暂无公开来信。
             </p>
@@ -198,14 +198,14 @@ export function LettersBoard({
                 key={letter.id}
                 serial={`LTR.${String(idx + 1).padStart(2, "0")}`}
                 stubLabel="WALL"
-                tone={idx % 2 === 0 ? "paper" : "mist"}
+                tone={idx % 2 === 0 ? "paper" : "skymist"}
                 tilt={idx % 2 === 0 ? -0.4 : 0.4}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-display text-xl font-bold text-purple-plum">
+                  <span className="font-display text-xl font-bold text-deepsea">
                     From: {letter.senderName}
                   </span>
-                  <span className="font-mono text-[11px] text-crimson-indie">
+                  <span className="font-mono text-[11px] text-tangerine">
                     {new Date(letter.createdAt).toLocaleDateString("zh-CN")}
                   </span>
                 </div>
@@ -215,11 +215,11 @@ export function LettersBoard({
                 </p>
 
                 {letter.ownerReply && (
-                  <div className="mt-4 border-l-4 border-crimson-indie bg-paper-aged/75 p-3.5">
-                    <p className="font-mono text-[11px] font-bold text-crimson-indie">
+                  <div className="mt-4 border-l-4 border-tangerine bg-paper-aged/75 p-3.5">
+                    <p className="font-mono text-[11px] font-bold text-tangerine">
                       SgtX：
                     </p>
-                    <p className="mt-1 whitespace-pre-wrap font-editorial text-sm leading-relaxed text-purple-plum">
+                    <p className="mt-1 whitespace-pre-wrap font-editorial text-sm leading-relaxed text-deepsea">
                       {letter.ownerReply}
                     </p>
                   </div>

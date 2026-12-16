@@ -54,11 +54,11 @@ export function PaperGrainOverlay() {
         viewBox="0 0 1200 800"
         preserveAspectRatio="none"
       >
-        <line x1="185" y1="0" x2="188" y2="800" stroke="#2E1B47" strokeWidth="0.7" opacity="0.22" />
-        <line x1="890" y1="0" x2="887" y2="800" stroke="#C82829" strokeWidth="0.6" opacity="0.18" />
-        <circle cx="320" cy="190" r="1.4" fill="#18141E" opacity="0.28" />
-        <circle cx="740" cy="520" r="1.2" fill="#6B4E9B" opacity="0.32" />
-        <circle cx="1010" cy="140" r="1.6" fill="#C82829" opacity="0.24" />
+        <line x1="185" y1="0" x2="188" y2="800" stroke="#153A5B" strokeWidth="0.7" opacity="0.22" />
+        <line x1="890" y1="0" x2="887" y2="800" stroke="#C2410C" strokeWidth="0.6" opacity="0.18" />
+        <circle cx="320" cy="190" r="1.4" fill="#1B2A41" opacity="0.28" />
+        <circle cx="740" cy="520" r="1.2" fill="#1F6FD8" opacity="0.32" />
+        <circle cx="1010" cy="140" r="1.6" fill="#C2410C" opacity="0.24" />
       </svg>
     </div>
   );
@@ -69,8 +69,8 @@ export function PaperGrainOverlay() {
  * Gives authentic indie stop-motion animation life to frames and cards.
  */
 export function BoilFrame({
-  stroke = "#18141E",
-  accentStroke = "#C82829",
+  stroke = "#1B2A41",
+  accentStroke = "#C2410C",
   className = "",
 }: {
   stroke?: string;
@@ -148,18 +148,18 @@ export function BoilFrame({
 export function FoilTape({
   className = "",
   rotate = -3,
-  variant = "silver",
+  variant = "sunny",
 }: {
   className?: string;
   rotate?: number;
-  variant?: "silver" | "crimson" | "purple";
+  variant?: "sunny" | "tangerine" | "sky";
 }) {
   const variantCls =
-    variant === "crimson"
-      ? "bg-crimson-indie/85 text-paper-card"
-      : variant === "purple"
-        ? "bg-purple-dusk/85"
-        : "silver-sheen";
+    variant === "tangerine"
+      ? "bg-tangerine/85 text-paper-card"
+      : variant === "sky"
+        ? "bg-skysoft/85"
+        : "sunny-sheen";
   return (
     <span
       aria-hidden="true"
@@ -172,7 +172,7 @@ export function FoilTape({
 /**
  * Metallic silver paperclip accessory pinned onto collage cards.
  */
-export function SilverPaperclip({
+export function Paperclip({
   className = "",
   rotate = -12,
 }: {
@@ -184,19 +184,19 @@ export function SilverPaperclip({
       aria-hidden="true"
       viewBox="0 0 36 80"
       style={{ transform: `rotate(${rotate}deg)` }}
-      className={`pointer-events-none h-12 w-6 drop-shadow-[1px_2px_0_rgba(24,20,30,0.45)] ${className}`}
+      className={`pointer-events-none h-12 w-6 drop-shadow-[1px_2px_0_rgba(27,42,65,0.45)] ${className}`}
     >
       <path
         d="M12,18 L12,58 C12,68 26,68 26,58 L26,14 C26,4 8,4 8,14 L8,54"
         fill="none"
-        stroke="#18141E"
+        stroke="#1B2A41"
         strokeWidth="5.2"
         strokeLinecap="round"
       />
       <path
         d="M12,18 L12,58 C12,68 26,68 26,58 L26,14 C26,4 8,4 8,14 L8,54"
         fill="none"
-        stroke="#E4E7EE"
+        stroke="#FFE9A8"
         strokeWidth="2.8"
         strokeLinecap="round"
       />
@@ -217,7 +217,7 @@ export function WaxSeal({
   return (
     <span
       aria-hidden="true"
-      className={`inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-ink-primary bg-crimson-indie font-display text-sm font-bold text-paper-card shadow-[2px_2px_0_#18141E] ${className}`}
+      className={`inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-ink-primary bg-tangerine font-display text-sm font-bold text-paper-card shadow-[2px_2px_0_#1B2A41] ${className}`}
     >
       <span className="flex h-6 w-6 items-center justify-center rounded-full border border-paper-card/60">
         {label}
@@ -227,9 +227,9 @@ export function WaxSeal({
 }
 
 /**
- * Pavement "Crooked Rain, Crooked Rain" tribute double ink + crimson-rust border frame.
+ * Hand-drawn double ink + tangerine border frame.
  */
-export function PavementFrame({
+export function CollageFrame({
   children,
   className = "",
   rustAccent = true,
@@ -250,7 +250,7 @@ export function PavementFrame({
         rustAccent && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-[4px] border border-dashed border-crimson-indie/75"
+            className="pointer-events-none absolute inset-[4px] border border-dashed border-tangerine/75"
           />
         )
       )}
@@ -290,7 +290,7 @@ export function TornPaperCard({
   tilt = 0,
   edge = "a",
   withTape = true,
-  tapeVariant = "silver",
+  tapeVariant = "sunny",
   interactive = false,
   boiling = false,
 }: {
@@ -300,7 +300,7 @@ export function TornPaperCard({
   tilt?: number;
   edge?: "a" | "b";
   withTape?: boolean;
-  tapeVariant?: "silver" | "crimson" | "purple";
+  tapeVariant?: "sunny" | "tangerine" | "sky";
   interactive?: boolean;
   boiling?: boolean;
 }) {
@@ -335,25 +335,37 @@ export function TornPaperCard({
  */
 export function StampBadge({
   children,
-  tone = "purple",
+  tone = "cobalt",
   className = "",
 }: {
   children: React.ReactNode;
-  tone?: "purple" | "silver" | "rust" | "crimson" | "olive" | "ink";
+  tone?:
+    | "cobalt"
+    | "deepsea"
+    | "sunny"
+    | "skymist"
+    | "ember"
+    | "tangerine"
+    | "leaf"
+    | "ink"
+    | "paper";
   className?: string;
 }) {
   const toneStyles: Record<string, string> = {
-    purple: "border-purple-plum text-purple-plum bg-purple-mist/75",
-    silver: "border-ink-primary text-ink-primary silver-sheen",
-    rust: "border-pavement-rust text-pavement-rust bg-paper-card/90",
-    crimson: "border-ink-primary text-paper-card bg-crimson-indie",
-    olive: "border-tape-olive text-ink-primary bg-tape-olive/20",
+    cobalt: "border-cobalt text-deepsea bg-skymist/75",
+    deepsea: "border-deepsea text-paper-card bg-deepsea",
+    sunny: "border-ink-primary text-ink-primary sunny-sheen",
+    skymist: "border-cobalt/60 text-deepsea bg-skymist/75",
+    ember: "border-ember text-ember bg-paper-card/90",
+    tangerine: "border-ink-primary text-paper-card bg-tangerine",
+    leaf: "border-leaf text-ink-primary bg-leaf/20",
     ink: "border-ink-primary text-ink-primary bg-paper-aged",
+    paper: "border-ink-primary text-ink-primary bg-paper-card",
   };
   return (
     <span
       className={`inline-flex items-center gap-1 border-[1.5px] px-2 py-0.5 font-mono text-[11px] uppercase tracking-wider ${
-        toneStyles[tone] ?? toneStyles.purple
+        toneStyles[tone] ?? toneStyles.cobalt
       } ${className}`}
     >
       {children}
@@ -382,11 +394,12 @@ export function MarginScribble({
 
 export type TicketTone =
   | "paper"
-  | "purple"
-  | "plum"
-  | "silver"
-  | "crimson"
-  | "mist";
+  | "cobalt"
+  | "deepsea"
+  | "sunny"
+  | "tangerine"
+  | "skymist"
+  | "ember";
 
 /**
  * Authentic Vintage Ticket Stub container:
@@ -426,42 +439,49 @@ export function VintageTicketStub({
       text: "text-ink-primary",
       stubBg: "bg-paper-aged/90",
       border: "border-ink-primary",
-      accent: "#C82829",
+      accent: "#C2410C",
     },
-    purple: {
-      bg: "bg-purple-smoked",
+    cobalt: {
+      bg: "bg-cobalt",
       text: "text-paper-card",
-      stubBg: "bg-purple-plum",
+      stubBg: "bg-deepsea",
       border: "border-ink-primary",
-      accent: "#D4D8E0",
+      accent: "#FFD34D",
     },
-    plum: {
-      bg: "bg-purple-plum",
+    deepsea: {
+      bg: "bg-deepsea",
       text: "text-paper-card",
       stubBg: "bg-ink-primary",
       border: "border-ink-primary",
-      accent: "#C82829",
+      accent: "#FFD34D",
     },
-    silver: {
-      bg: "silver-sheen",
+    sunny: {
+      bg: "sunny-sheen",
       text: "text-ink-primary",
       stubBg: "bg-paper-aged",
       border: "border-ink-primary",
-      accent: "#C82829",
+      accent: "#1F6FD8",
     },
-    crimson: {
-      bg: "bg-crimson-indie",
+    tangerine: {
+      bg: "bg-tangerine",
       text: "text-paper-card",
-      stubBg: "bg-pavement-rust",
+      stubBg: "bg-ember",
       border: "border-ink-primary",
-      accent: "#FAF5EA",
+      accent: "#FFFDF6",
     },
-    mist: {
-      bg: "bg-purple-mist",
+    skymist: {
+      bg: "bg-skymist",
       text: "text-ink-primary",
-      stubBg: "bg-purple-dusk/60",
+      stubBg: "bg-skysoft/60",
       border: "border-ink-primary",
-      accent: "#C82829",
+      accent: "#C2410C",
+    },
+    ember: {
+      bg: "bg-ember",
+      text: "text-paper-card",
+      stubBg: "bg-ink-primary",
+      border: "border-ink-primary",
+      accent: "#FFD34D",
     },
   };
 
@@ -480,7 +500,7 @@ export function VintageTicketStub({
           compact ? "ticket-notches-sm" : "ticket-notches"
         }`}
       >
-        {boiling && <BoilFrame stroke="#18141E" accentStroke={t.accent} />}
+        {boiling && <BoilFrame stroke="#1B2A41" accentStroke={t.accent} />}
 
         {/* Inner registration rule */}
         <div

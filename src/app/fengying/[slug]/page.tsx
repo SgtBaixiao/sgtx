@@ -49,17 +49,17 @@ export default async function FengyingAlbumPage({
           <div>
             <Link
               href="/fengying"
-              className="font-mono text-xs text-ink-muted hover:text-purple-plum"
+              className="font-mono text-xs text-ink-muted hover:text-deepsea"
             >
               ← 返回「缝影」展厅
             </Link>
             <div className="mt-3 flex flex-wrap items-center gap-3">
-              <h1 className="font-display text-4xl text-purple-plum sm:text-5xl">
+              <h1 className="font-display text-4xl text-deepsea sm:text-5xl">
                 {album.title}
               </h1>
               {album.visibility !== "public" && (
                 <StampBadge
-                  tone={album.visibility === "private" ? "rust" : "purple"}
+                  tone={album.visibility === "private" ? "ember" : "cobalt"}
                 >
                   {album.visibility === "private" ? "仅站主" : "圈层限定"}
                 </StampBadge>

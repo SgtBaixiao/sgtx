@@ -5,7 +5,9 @@ import {
   articleCircleAccess,
   articles,
   articleUserAccess,
+  circles,
   mediaAssets,
+  users,
 } from "@/db/schema";
 import {
   NotFoundError,
@@ -23,6 +25,8 @@ import {
   extractPlainTextExcerpt,
   type ArticleDoc,
 } from "./blocks";
+import { deleteMediaAsset } from "@/modules/media";
+import type { MediaStore } from "@/modules/media/store";
 
 export interface ArticleSummaryDto {
   id: string;
@@ -32,14 +36,21 @@ export interface ArticleSummaryDto {
   coverMediaId: string | null;
   status: "draft" | "published";
   visibility: ResourceVisibility;
-  allowedCircleIds: string[];
-  allowedUserIds: string[];
   publishedAt: number | null;
   createdAt: number;
   updatedAt: number;
 }
 
 export interface ArticleDetailDto extends ArticleSummaryDto {
+  doc: ArticleDoc;
+}
+
+export interface OwnerArticleSummaryDto extends ArticleSummaryDto {
+  allowedCircleIds: string[];
+  allowedUserIds: string[];
+}
+
+export interface OwnerArticleDetailDto extends OwnerArticleSummaryDto {
   doc: ArticleDoc;
 }
 
@@ -74,9 +85,8 @@ function getPoliciesForArticles(
   return map;
 }
 
-function toDto(
-  row: typeof articles.$inferSelect,
-  access: { circleIds: string[]; userIds: string[] }
+function toPublicDto(
+  row: typeof articles.$inferSelect
 ): ArticleSummaryDto {
   return {
     id: row.id,
@@ -86,12 +96,48 @@ function toDto(
     coverMediaId: row.coverMediaId,
     status: row.status,
     visibility: row.visibility,
-    allowedCircleIds: access.circleIds,
-    allowedUserIds: access.userIds,
     publishedAt: row.publishedAt,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
+}
+
+function toOwnerDto(
+  row: typeof articles.$inferSelect,
+  access: { circleIds: string[]; userIds: string[] }
+): OwnerArticleSummaryDto {
+  return {
+    ...toPublicDto(row),
+    allowedCircleIds: access.circleIds,
+    allowedUserIds: access.userIds,
+  };
+}
+
+function assertAccessTargetsExist(
+  db: AppDatabase,
+  circleIds: string[],
+  userIds: string[]
+): void {
+  if (circleIds.length > 0) {
+    const found = db
+      .select({ id: circles.id })
+      .from(circles)
+      .where(inArray(circles.id, circleIds))
+      .all();
+    if (found.length !== circleIds.length) {
+      throw new ValidationError("圈层不存在，请刷新后重试");
+    }
+  }
+  if (userIds.length > 0) {
+    const found = db
+      .select({ id: users.id })
+      .from(users)
+      .where(inArray(users.id, userIds))
+      .all();
+    if (found.length !== userIds.length) {
+      throw new ValidationError("成员不存在，请刷新后重试");
+    }
+  }
 }
 
 function slugify(raw: string): string {
@@ -129,9 +175,7 @@ export function listVisibleArticles(
       };
       return canViewResource(viewer, policy);
     })
-    .map((row) =>
-      toDto(row, accessMap.get(row.id) ?? { circleIds: [], userIds: [] })
-    );
+    .map((row) => toPublicDto(row));
 }
 
 export function getVisibleArticleBySlug(
@@ -171,7 +215,7 @@ export function getVisibleArticleBySlug(
 
   const parsedDoc = articleDocSchema.parse(JSON.parse(row.blocksJson));
   return {
-    ...toDto(row, access),
+    ...toPublicDto(row),
     doc: parsedDoc,
   };
 }
@@ -179,7 +223,7 @@ export function getVisibleArticleBySlug(
 export function listAllArticlesForOwner(
   db: AppDatabase,
   viewer: ViewerContext
-): ArticleSummaryDto[] {
+): OwnerArticleSummaryDto[] {
   requireOwner(viewer);
   const rows = db
     .select()
@@ -191,7 +235,7 @@ export function listAllArticlesForOwner(
     rows.map((r) => r.id)
   );
   return rows.map((row) =>
-    toDto(row, accessMap.get(row.id) ?? { circleIds: [], userIds: [] })
+    toOwnerDto(row, accessMap.get(row.id) ?? { circleIds: [], userIds: [] })
   );
 }
 
@@ -199,7 +243,7 @@ export function getArticleForOwner(
   db: AppDatabase,
   viewer: ViewerContext,
   id: string
-): ArticleDetailDto {
+): OwnerArticleDetailDto {
   requireOwner(viewer);
   const row = db
     .select()
@@ -216,7 +260,7 @@ export function getArticleForOwner(
   };
   const parsedDoc = articleDocSchema.parse(JSON.parse(row.blocksJson));
   return {
-    ...toDto(row, access),
+    ...toOwnerDto(row, access),
     doc: parsedDoc,
   };
 }
@@ -236,7 +280,7 @@ export function saveArticle(
     allowedCircleIds?: string[];
     allowedUserIds?: string[];
   }
-): ArticleDetailDto {
+): OwnerArticleDetailDto {
   requireOwner(viewer);
 
   const title = input.title.trim();
@@ -261,7 +305,9 @@ export function saveArticle(
   }
 
   const articleId = existing ? existing.id : crypto.randomUUID();
-  let slug = slugify(input.slug?.trim() || title);
+  let slug = slugify(
+    input.slug?.trim() || (existing ? existing.slug : title)
+  );
 
   // Ensure slug uniqueness
   const slugConflict = db
@@ -281,6 +327,9 @@ export function saveArticle(
 
   const circleIds = Array.from(new Set(input.allowedCircleIds ?? []));
   const userIds = Array.from(new Set(input.allowedUserIds ?? []));
+  if (input.visibility === "restricted") {
+    assertAccessTargetsExist(db, circleIds, userIds);
+  }
   const referencedMediaIds = extractArticleMediaIds(parsedDoc.data);
 
   db.transaction((tx) => {
@@ -358,14 +407,51 @@ export function saveArticle(
   return getArticleForOwner(db, viewer, articleId);
 }
 
-export function deleteArticle(
+export async function deleteArticle(
   db: AppDatabase,
+  mediaStore: MediaStore,
   viewer: ViewerContext,
   id: string
-): void {
+): Promise<void> {
   requireOwner(viewer);
+  const existing = db
+    .select()
+    .from(articles)
+    .where(eq(articles.id, id))
+    .limit(1)
+    .get();
+  if (!existing) {
+    throw new NotFoundError("Article not found");
+  }
+
+  const mediaIdSet = new Set<string>();
+  if (existing.coverMediaId) mediaIdSet.add(existing.coverMediaId);
+  try {
+    const doc = articleDocSchema.parse(JSON.parse(existing.blocksJson));
+    for (const mediaId of extractArticleMediaIds(doc)) mediaIdSet.add(mediaId);
+  } catch {
+    // Invalid legacy document should not block deletion of the article itself.
+  }
+
   const res = db.delete(articles).where(eq(articles.id, id)).run();
   if (res.changes === 0) {
     throw new NotFoundError("Article not found");
+  }
+
+  if (mediaIdSet.size > 0) {
+    const ownedAssets = db
+      .select({ id: mediaAssets.id })
+      .from(mediaAssets)
+      .where(
+        and(
+          eq(mediaAssets.scopeType, "article"),
+          eq(mediaAssets.scopeId, id),
+          inArray(mediaAssets.id, Array.from(mediaIdSet))
+        )
+      )
+      .all();
+    for (const asset of ownedAssets) {
+      await deleteMediaAsset(db, mediaStore, viewer, asset.id);
+    }
   }
 }

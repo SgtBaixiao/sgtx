@@ -35,7 +35,7 @@ const blockNodeSchema: z.ZodType<BlockNode> = z.lazy(() =>
     }),
     z.object({
       type: z.literal("paragraph"),
-      attrs: z.record(z.unknown()).optional(),
+      attrs: z.record(z.string(), z.unknown()).optional(),
       content: z.array(blockNodeSchema).optional(),
     }),
     z.object({

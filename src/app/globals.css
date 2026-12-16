@@ -4,27 +4,27 @@
 
 :root {
   /* Aged Paper & Newsprint Ink */
-  --paper-base: #efe8da;
-  --paper-aged: #e3dac8;
-  --paper-card: #faf5ea;
-  --paper-kraft: #d7cab4;
-  --ink-primary: #18141e;
-  --ink-muted: #564d63;
+  --paper-base: #FFF8E3;
+  --paper-aged: #FFE8A3;
+  --paper-card: #FFFDF6;
+  --paper-kraft: #FFD66B;
+  --ink-primary: #1B2A41;
+  --ink-muted: #516274;
 
-  /* Smoked Purple Palette (Indie + Pinterest Collage) */
-  --purple-smoked: #6b4e9b;
-  --purple-dusk: #b9a8d6;
-  --purple-plum: #2e1b47;
-  --purple-mist: #eae3f5;
+  /* Bright Risograph Palette: Sky Blue, Sun Yellow, Tangerine, Leaf */
+  --cobalt: #1F6FD8;
+  --skysoft: #9AD6FF;
+  --deepsea: #153A5B;
+  --skymist: #E3F2FF;
 
-  /* Foil Silver & Pewter */
-  --silver-foil: #d4d8e0;
-  --silver-pewter: #7d8491;
+  /* Warm Sun & Muted Slate Blue */
+  --sunsoft: #FFD34D;
+  --slateblue: #5B7C99;
 
-  /* Crimson Indie & Pavement Rust */
-  --crimson-indie: #c82829;
-  --pavement-rust: #8e1c1d;
-  --tape-olive: #7e8a68;
+  /* Tangerine, Deep Amber & Leaf Green */
+  --tangerine: #C2410C;
+  --ember: #A8430F;
+  --leaf: #2FA46B;
 
   /* Self-hosted Indie Poster Font Families */
   --font-poster-display: "Syne", "Noto Serif SC", "Noto Sans SC";
@@ -50,68 +50,59 @@ html.sgtx-door-opened [data-testid="gatefold-door"] {
 }
 
 ::selection {
-  background: var(--purple-mist);
-  color: var(--crimson-indie);
+  background: var(--skymist);
+  color: var(--tangerine);
 }
 
-/* Tactile Paper Vignette + Fiber Background */
+/* Bright paper canvas: warm cream with soft sky, sun and leaf glows */
 .paper-canvas-bg {
   background-color: var(--paper-base);
   background-image:
-    radial-gradient(circle at 18% 22%, rgba(185, 168, 214, 0.22) 0%, transparent 45%),
-    radial-gradient(circle at 82% 76%, rgba(200, 40, 41, 0.08) 0%, transparent 42%),
-    radial-gradient(circle at 50% 50%, transparent 55%, rgba(24, 20, 30, 0.08) 100%);
+    radial-gradient(circle at 15% 18%, rgba(154, 214, 255, 0.32) 0%, transparent 42%),
+    radial-gradient(circle at 85% 22%, rgba(255, 211, 77, 0.28) 0%, transparent 38%),
+    radial-gradient(circle at 78% 82%, rgba(47, 164, 107, 0.12) 0%, transparent 40%),
+    radial-gradient(circle at 50% 50%, transparent 62%, rgba(21, 58, 91, 0.05) 100%);
 }
 
-/* Metallic Folded Foil Silver with specular creases */
-.silver-sheen {
-  background-color: #d4d8e0;
-  background-image:
-    linear-gradient(
-      128deg,
-      rgba(255, 255, 255, 0.72) 0%,
-      rgba(176, 183, 196, 0.6) 24%,
-      rgba(246, 248, 251, 0.88) 41%,
-      rgba(138, 145, 160, 0.65) 56%,
-      rgba(235, 238, 244, 0.82) 74%,
-      rgba(154, 161, 174, 0.75) 100%
-    ),
-    repeating-linear-gradient(
-      -25deg,
-      rgba(255, 255, 255, 0.14) 0px,
-      rgba(255, 255, 255, 0.14) 2px,
-      rgba(24, 20, 30, 0.04) 2px,
-      rgba(24, 20, 30, 0.04) 5px
-    );
+/* Sunny washi / confetti paper sheen */
+.sunny-sheen {
+  background-color: #FFD34D;
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.42) 0px,
+    rgba(255, 255, 255, 0.42) 8px,
+    rgba(255, 211, 77, 0.08) 8px,
+    rgba(255, 211, 77, 0.08) 16px
+  );
 }
 
 /* Halftone print dots overlay */
 .halftone-dots {
-  background-image: radial-gradient(rgba(24, 20, 30, 0.26) 1.15px, transparent 1.15px);
+  background-image: radial-gradient(rgba(27, 42, 65, 0.26) 1.15px, transparent 1.15px);
   background-size: 6px 6px;
 }
 
-.halftone-dots-purple {
-  background-image: radial-gradient(rgba(46, 27, 71, 0.24) 1.2px, transparent 1.2px);
+.halftone-dots-blue {
+  background-image: radial-gradient(rgba(21, 58, 91, 0.24) 1.2px, transparent 1.2px);
   background-size: 5px 5px;
 }
 
 /* Translucent vellum paper scrap */
 .vellum-scrap {
-  background: rgba(250, 245, 234, 0.66);
+  background: rgba(255, 253, 246, 0.72);
   backdrop-filter: blur(1.5px);
-  border: 1px dashed rgba(24, 20, 30, 0.42);
+  border: 1px dashed rgba(27, 42, 65, 0.42);
 }
 
-/* Corrugated cardboard / halftone mat tribute to Pavement cover */
+/* Bright corrugated paper mat: cream & cobalt stripes */
 .corrugated-mat {
-  background-color: #18141e;
+  background-color: #1F6FD8;
   background-image: repeating-linear-gradient(
     -14deg,
-    #faf5ea 0px,
-    #faf5ea 3px,
-    #18141e 3px,
-    #18141e 6px
+    #FFFDF6 0px,
+    #FFFDF6 3px,
+    #1F6FD8 3px,
+    #1F6FD8 6px
   );
 }
 
@@ -137,19 +128,19 @@ html.sgtx-door-opened [data-testid="gatefold-door"] {
 /* Hand-cut collage shadow */
 .collage-shadow {
   box-shadow:
-    3px 4px 0px rgba(24, 20, 30, 0.88),
-    7px 10px 20px rgba(46, 27, 71, 0.16);
+    3px 4px 0px rgba(27, 42, 65, 0.88),
+    7px 10px 20px rgba(21, 58, 91, 0.16);
 }
 
 .collage-shadow-soft {
   box-shadow:
-    2px 3px 0px rgba(24, 20, 30, 0.78),
-    5px 8px 16px rgba(46, 27, 71, 0.12);
+    2px 3px 0px rgba(27, 42, 65, 0.78),
+    5px 8px 16px rgba(21, 58, 91, 0.12);
 }
 
 .torn-drop-shadow {
-  filter: drop-shadow(3px 4px 0px rgba(24, 20, 30, 0.85))
-    drop-shadow(6px 10px 14px rgba(46, 27, 71, 0.16));
+  filter: drop-shadow(3px 4px 0px rgba(27, 42, 65, 0.85))
+    drop-shadow(6px 10px 14px rgba(21, 58, 91, 0.16));
 }
 
 /* ================================================================
@@ -160,27 +151,27 @@ html.sgtx-door-opened [data-testid="gatefold-door"] {
 @keyframes film-grain-boil {
   0% {
     transform: translate(0px, 0px) scale(1);
-    opacity: 0.14;
+    opacity: 0.07;
   }
   20% {
     transform: translate(-18px, 12px) scale(1.01);
-    opacity: 0.17;
+    opacity: 0.09;
   }
   40% {
     transform: translate(14px, -16px) scale(1);
-    opacity: 0.12;
+    opacity: 0.06;
   }
   60% {
     transform: translate(-10px, -11px) scale(1.015);
-    opacity: 0.18;
+    opacity: 0.1;
   }
   80% {
     transform: translate(16px, 9px) scale(1);
-    opacity: 0.14;
+    opacity: 0.08;
   }
   100% {
     transform: translate(0px, 0px) scale(1);
-    opacity: 0.14;
+    opacity: 0.07;
   }
 }
 
@@ -326,28 +317,28 @@ html.sgtx-door-opened [data-testid="gatefold-door"] {
   mask-composite: intersect;
 }
 
-/* Pleated theater curtain vertical fabric folds */
-.curtain-pleats-purple {
-  background-color: #2e1b47;
+/* Bright festival curtain folds: sky blue + tangerine paper */
+.curtain-pleats-blue {
+  background-color: #1F6FD8;
   background-image: repeating-linear-gradient(
     90deg,
-    #1e1030 0px,
-    #4c3273 18px,
-    #6b4e9b 32px,
-    #2b1843 48px,
-    #180d28 60px
+    #153A5B 0px,
+    #2F80ED 18px,
+    #7FC8FF 32px,
+    #1F6FD8 48px,
+    #163E6B 60px
   );
 }
 
-.curtain-pleats-crimson {
-  background-color: #8e1c1d;
+.curtain-pleats-tangerine {
+  background-color: #C2410C;
   background-image: repeating-linear-gradient(
     90deg,
-    #5f1113 0px,
-    #a82224 18px,
-    #c82829 32px,
-    #741517 48px,
-    #4e0d0f 60px
+    #A8430F 0px,
+    #FF9A4D 18px,
+    #FFD34D 32px,
+    #C2410C 48px,
+    #B84A14 60px
   );
 }
 
@@ -362,13 +353,13 @@ html.sgtx-door-opened [data-testid="gatefold-door"] {
 .sgtx-prose h1,
 .sgtx-prose h2,
 .sgtx-prose h3 {
-  font-family: var(--font-poster-display), "ZCOOL XiaoWei", sans-serif;
-  color: var(--purple-plum);
+  font-family: var(--font-poster-display), var(--font-poster-serif), sans-serif;
+  color: var(--deepsea);
   letter-spacing: -0.02em;
 }
 
 .sgtx-prose blockquote {
-  border-left: 4px solid var(--crimson-indie);
+  border-left: 4px solid var(--tangerine);
   background: var(--paper-aged);
   padding: 0.75rem 1.15rem;
   margin: 1.25rem 0;
@@ -377,8 +368,8 @@ html.sgtx-door-opened [data-testid="gatefold-door"] {
 
 .sgtx-prose code {
   font-family: var(--font-ticket-mono), monospace;
-  background: var(--purple-mist);
-  color: var(--purple-plum);
+  background: var(--skymist);
+  color: var(--deepsea);
   padding: 0.12rem 0.35rem;
   border-radius: 2px;
   font-size: 0.9em;
@@ -386,11 +377,11 @@ html.sgtx-door-opened [data-testid="gatefold-door"] {
 
 .sgtx-prose pre {
   font-family: var(--font-ticket-mono), monospace;
-  background: #221632;
-  color: #faf5ea;
+  background: #153A5B;
+  color: #FFFDF6;
   padding: 1rem 1.25rem;
   border: 2px solid var(--ink-primary);
-  box-shadow: 4px 4px 0 var(--silver-foil);
+  box-shadow: 4px 4px 0 var(--sunsoft);
   overflow-x: auto;
 }
 

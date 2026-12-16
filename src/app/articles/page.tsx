@@ -4,7 +4,7 @@ import { getViewerFromCookies } from "@/lib/http-auth";
 import { listVisibleArticles } from "@/modules/articles";
 import { SiteHeader } from "@/components/collage/SiteHeader";
 import {
-  SilverPaperclip,
+  Paperclip,
   StampBadge,
   VintageTicketStub,
 } from "@/components/collage/CollagePrimitives";
@@ -33,13 +33,13 @@ export default async function ArticlesListPage() {
 
       <main className="mx-auto max-w-4xl px-4 py-10 sm:px-8">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b-2 border-ink-primary pb-4">
-          <h1 className="font-display text-5xl font-extrabold text-purple-plum sm:text-6xl">
+          <h1 className="font-display text-5xl font-extrabold text-deepsea sm:text-6xl">
             文章
           </h1>
           {viewer?.role === "owner" && (
             <Link
               href="/studio/articles/new"
-              className="border-2 border-ink-primary bg-purple-smoked px-4 py-2 font-mono text-xs font-bold text-paper-card shadow-[2px_2px_0_#18141E]"
+              className="border-2 border-ink-primary bg-cobalt px-4 py-2 font-mono text-xs font-bold text-paper-card shadow-[2px_2px_0_#1B2A41]"
             >
               + 新建文章
             </Link>
@@ -63,19 +63,19 @@ export default async function ArticlesListPage() {
                 <VintageTicketStub
                   serial={`ART.${String(idx + 1).padStart(2, "0")}`}
                   stubLabel="READ"
-                  tone={idx % 2 === 0 ? "paper" : "mist"}
+                  tone={idx % 2 === 0 ? "paper" : "skymist"}
                   tilt={idx % 2 === 0 ? -0.6 : 0.6}
                   interactive
                   boiling
                 >
                   {idx === 0 && (
-                    <SilverPaperclip
+                    <Paperclip
                       rotate={12}
                       className="absolute -top-6 right-4 z-20"
                     />
                   )}
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-crimson-indie">
+                    <span className="font-mono text-xs font-bold text-tangerine">
                       {new Date(
                         article.publishedAt ?? article.createdAt
                       ).toLocaleDateString("zh-CN")}
@@ -83,7 +83,7 @@ export default async function ArticlesListPage() {
                     {article.visibility !== "public" && (
                       <StampBadge
                         tone={
-                          article.visibility === "private" ? "crimson" : "purple"
+                          article.visibility === "private" ? "tangerine" : "cobalt"
                         }
                       >
                         {article.visibility === "private"
@@ -92,7 +92,7 @@ export default async function ArticlesListPage() {
                       </StampBadge>
                     )}
                   </div>
-                  <h2 className="mt-2 font-display text-3xl font-bold text-purple-plum">
+                  <h2 className="mt-2 font-display text-3xl font-bold text-deepsea">
                     {article.title}
                   </h2>
                   {article.excerpt && (

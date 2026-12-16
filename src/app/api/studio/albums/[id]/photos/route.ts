@@ -92,11 +92,17 @@ export async function PATCH(
     if (parsed.data.action === "reorder") {
       reorderPhotos(getDb(), viewer, albumId, parsed.data.orderedPhotoIds);
     } else {
-      updatePhotoMeta(getDb(), viewer, parsed.data.photoId, {
-        caption: parsed.data.caption,
-        takenAt: parsed.data.takenAt,
-        setAsCover: parsed.data.setAsCover,
-      });
+      updatePhotoMeta(
+        getDb(),
+        viewer,
+        parsed.data.photoId,
+        {
+          caption: parsed.data.caption,
+          takenAt: parsed.data.takenAt,
+          setAsCover: parsed.data.setAsCover,
+        },
+        albumId
+      );
     }
 
     return NextResponse.json({ ok: true });
@@ -105,14 +111,18 @@ export async function PATCH(
   }
 }
 
-export async function DELETE(req: NextRequest) {
+export async function DELETE(
+  req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
   try {
     const viewer = getViewerFromRequest(req);
+    const { id: albumId } = await context.params;
     const photoId = req.nextUrl.searchParams.get("photoId");
     if (!photoId) {
       return NextResponse.json({ error: "缺少 photoId" }, { status: 400 });
     }
-    await deletePhoto(getDb(), getMediaStore(), viewer, photoId);
+    await deletePhoto(getDb(), getMediaStore(), viewer, photoId, albumId);
     return NextResponse.json({ ok: true });
   } catch (err) {
     return jsonErrorResponse(err);

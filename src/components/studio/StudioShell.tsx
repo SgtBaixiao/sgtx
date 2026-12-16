@@ -43,16 +43,16 @@ export function StudioShell({
           <div className="flex items-center gap-3">
             <Link
               href="/"
-              className="inline-flex items-center gap-1 border-2 border-ink-primary bg-paper-card px-2.5 py-1 font-mono text-xs text-ink-primary shadow-[2px_2px_0_#C82829] hover:bg-purple-mist"
+              className="inline-flex items-center gap-1 border-2 border-ink-primary bg-paper-card px-2.5 py-1 font-mono text-xs text-ink-primary shadow-[2px_2px_0_#C2410C] hover:bg-skymist"
             >
-              <ArrowLeft className="h-3.5 w-3.5 text-crimson-indie" />
+              <ArrowLeft className="h-3.5 w-3.5 text-tangerine" />
               <span>回到 SgtX 首页</span>
             </Link>
             <div className="flex items-center gap-2">
-              <span className="font-display text-xl font-bold text-purple-plum">
+              <span className="font-display text-xl font-bold text-deepsea">
                 SgtX
               </span>
-              <StampBadge tone="crimson">BACKSTAGE DESK · 站主工作台</StampBadge>
+              <StampBadge tone="tangerine">BACKSTAGE DESK · 站主工作台</StampBadge>
             </div>
           </div>
 
@@ -72,8 +72,8 @@ export function StudioShell({
                 href={tab.href}
                 className={`inline-flex items-center gap-1.5 border-2 border-ink-primary px-3 py-1.5 font-mono text-xs transition-colors ${
                   active
-                    ? "bg-purple-smoked text-paper-card shadow-[2px_2px_0_#1C1A21]"
-                    : "bg-paper-card text-ink-primary hover:bg-purple-mist"
+                    ? "bg-cobalt text-paper-card shadow-[2px_2px_0_#1B2A41]"
+                    : "bg-paper-card text-ink-primary hover:bg-skymist"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -86,7 +86,7 @@ export function StudioShell({
 
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-8">
         <div className="mb-6 border-b border-dashed border-ink-primary/40 pb-4">
-          <h1 className="font-display text-3xl text-purple-plum">{title}</h1>
+          <h1 className="font-display text-3xl text-deepsea">{title}</h1>
           {subtitle && (
             <p className="mt-1 font-typewriter text-xs text-ink-muted">
               {subtitle}

@@ -3,16 +3,16 @@
 import React, { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Star, Trash2, Upload } from "lucide-react";
-import type { AlbumDetailDto } from "@/modules/albums";
+import type { OwnerAlbumDetailDto } from "@/modules/albums";
 import type { ResourceVisibility } from "@/modules/access";
-import { PavementFrame, StampBadge } from "@/components/collage/CollagePrimitives";
+import { CollageFrame, StampBadge } from "@/components/collage/CollagePrimitives";
 
 export function FengyingAlbumEditor({
   initialAlbum,
   circles,
   members,
 }: {
-  initialAlbum: AlbumDetailDto;
+  initialAlbum: OwnerAlbumDetailDto;
   circles: Array<{ id: string; name: string }>;
   members: Array<{ id: string; displayName: string; role: "owner" | "member" }>;
 }) {
@@ -40,7 +40,7 @@ export function FengyingAlbumEditor({
   async function reloadAlbum() {
     const res = await fetch(`/api/studio/albums/${album.id}`);
     if (res.ok) {
-      const next: AlbumDetailDto = (await res.json()).album;
+      const next: OwnerAlbumDetailDto = (await res.json()).album;
       setAlbum(next);
     }
     router.refresh();
@@ -110,7 +110,7 @@ export function FengyingAlbumEditor({
     if (!item) return;
     ordered.splice(target, 0, item);
 
-    await fetch(`/api/studio/albums/${album.id}/photos`, {
+    const res = await fetch(`/api/studio/albums/${album.id}/photos`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -118,6 +118,11 @@ export function FengyingAlbumEditor({
         orderedPhotoIds: ordered.map((p) => p.id),
       }),
     });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      setFeedback(data.error ?? "调整照片顺序失败");
+      return;
+    }
     await reloadAlbum();
   }
 
@@ -125,29 +130,44 @@ export function FengyingAlbumEditor({
     photoId: string,
     payload: { caption?: string; takenAt?: string | null; setAsCover?: boolean }
   ) {
-    await fetch(`/api/studio/albums/${album.id}/photos`, {
+    const res = await fetch(`/api/studio/albums/${album.id}/photos`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "meta", photoId, ...payload }),
     });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      setFeedback(data.error ?? "更新照片信息失败");
+      return;
+    }
     await reloadAlbum();
   }
 
   async function handleDeletePhoto(photoId: string) {
-    await fetch(
+    if (!window.confirm("确定删除这张照片吗？对应图片文件也会被清理。")) return;
+    const res = await fetch(
       `/api/studio/albums/${album.id}/photos?photoId=${encodeURIComponent(photoId)}`,
       { method: "DELETE" }
     );
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      setFeedback(data.error ?? "删除照片失败");
+      return;
+    }
     await reloadAlbum();
   }
 
   async function handleDeleteAlbum() {
+    if (!window.confirm("确定删除整本相册及其全部照片吗？此操作不可撤销。")) return;
     const res = await fetch(`/api/studio/albums/${album.id}`, {
       method: "DELETE",
     });
     if (res.ok) {
       router.push("/studio/fengying");
       router.refresh();
+    } else {
+      const data = await res.json().catch(() => ({}));
+      setFeedback(data.error ?? "删除相册失败");
     }
   }
 
@@ -156,23 +176,23 @@ export function FengyingAlbumEditor({
   return (
     <div className="space-y-8">
       {feedback && (
-        <div className="border-2 border-purple-smoked bg-purple-mist px-4 py-2 font-mono text-xs text-purple-plum">
+        <div className="border-2 border-cobalt bg-skymist px-4 py-2 font-mono text-xs text-deepsea">
           {feedback}
         </div>
       )}
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left: Metadata & Independent Visibility Policy */}
-        <PavementFrame className="p-5 lg:col-span-5">
+        <CollageFrame className="p-5 lg:col-span-5">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-2xl text-purple-plum">
+            <h2 className="font-display text-2xl text-deepsea">
               相册信息与独立权限
             </h2>
             <a
               href={`/fengying/${encodeURIComponent(album.slug)}`}
               target="_blank"
               rel="noreferrer"
-              className="font-mono text-xs text-purple-smoked underline"
+              className="font-mono text-xs text-cobalt underline"
             >
               前台预览 →
             </a>
@@ -224,7 +244,7 @@ export function FengyingAlbumEditor({
                     key={val}
                     className={`flex cursor-pointer items-center gap-2 border px-2.5 py-1.5 font-mono text-xs ${
                       visibility === val
-                        ? "border-ink-primary bg-purple-mist text-purple-plum"
+                        ? "border-ink-primary bg-skymist text-deepsea"
                         : "border-ink-primary/30 bg-paper-base"
                     }`}
                   >
@@ -258,7 +278,7 @@ export function FengyingAlbumEditor({
                         }
                         className={`border px-2 py-0.5 font-mono text-[11px] ${
                           checked
-                            ? "border-ink-primary bg-purple-smoked text-paper-card"
+                            ? "border-ink-primary bg-cobalt text-paper-card"
                             : "border-ink-primary/35 bg-paper-base"
                         }`}
                       >
@@ -283,7 +303,7 @@ export function FengyingAlbumEditor({
                         }
                         className={`border px-2 py-0.5 font-mono text-[11px] ${
                           checked
-                            ? "border-ink-primary bg-purple-plum text-paper-card"
+                            ? "border-ink-primary bg-deepsea text-paper-card"
                             : "border-ink-primary/35 bg-paper-base"
                         }`}
                       >
@@ -299,27 +319,27 @@ export function FengyingAlbumEditor({
               <button
                 type="submit"
                 disabled={saving}
-                className="flex-1 border-2 border-ink-primary bg-purple-smoked py-2 font-mono text-xs text-paper-card"
+                className="flex-1 border-2 border-ink-primary bg-cobalt py-2 font-mono text-xs text-paper-card"
               >
                 {saving ? "保存中..." : "保存相册设置"}
               </button>
               <button
                 type="button"
                 onClick={handleDeleteAlbum}
-                className="border border-pavement-rust px-3 py-2 font-mono text-xs text-pavement-rust"
+                className="border border-ember px-3 py-2 font-mono text-xs text-ember"
               >
                 删除整本相册
               </button>
             </div>
           </form>
-        </PavementFrame>
+        </CollageFrame>
 
         {/* Right: Multi-Photo Upload & Photo Cards */}
         <div className="space-y-4 lg:col-span-7">
-          <PavementFrame className="p-5">
+          <CollageFrame className="p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="font-display text-2xl text-purple-plum">
+                <h2 className="font-display text-2xl text-deepsea">
                   上传与整理相片 ({album.photos.length})
                 </h2>
                 <p className="font-typewriter text-xs text-ink-muted">
@@ -338,13 +358,13 @@ export function FengyingAlbumEditor({
                 type="button"
                 disabled={uploading}
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 border-2 border-ink-primary silver-sheen px-4 py-2 font-mono text-xs text-ink-primary shadow-[2px_2px_0_#1C1A21]"
+                className="inline-flex items-center gap-1.5 border-2 border-ink-primary sunny-sheen px-4 py-2 font-mono text-xs text-ink-primary shadow-[2px_2px_0_#1B2A41]"
               >
                 <Upload className="h-3.5 w-3.5" />
                 <span>{uploading ? "转码处理中..." : "批量上传照片"}</span>
               </button>
             </div>
-          </PavementFrame>
+          </CollageFrame>
 
           <div className="space-y-3">
             {album.photos.map((photo, idx) => (
@@ -365,7 +385,7 @@ export function FengyingAlbumEditor({
                         #{idx + 1}
                       </span>
                       {album.coverPhotoId === photo.id && (
-                        <StampBadge tone="purple">当前封面</StampBadge>
+                        <StampBadge tone="cobalt">当前封面</StampBadge>
                       )}
                     </div>
                     <div className="flex items-center gap-1">
@@ -390,7 +410,7 @@ export function FengyingAlbumEditor({
                         onClick={() =>
                           handlePhotoMeta(photo.id, { setAsCover: true })
                         }
-                        className="border border-ink-primary/40 bg-paper-base p-1 text-purple-smoked"
+                        className="border border-ink-primary/40 bg-paper-base p-1 text-cobalt"
                         title="设为封面"
                       >
                         <Star className="h-3.5 w-3.5" />
@@ -398,7 +418,7 @@ export function FengyingAlbumEditor({
                       <button
                         type="button"
                         onClick={() => handleDeletePhoto(photo.id)}
-                        className="border border-pavement-rust/60 bg-paper-base p-1 text-pavement-rust"
+                        className="border border-ember/60 bg-paper-base p-1 text-ember"
                         title="删除照片"
                       >
                         <Trash2 className="h-3.5 w-3.5" />

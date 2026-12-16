@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import type { OwnerCommentDto } from "@/modules/comments";
-import { PavementFrame, StampBadge } from "@/components/collage/CollagePrimitives";
+import { CollageFrame, StampBadge } from "@/components/collage/CollagePrimitives";
 
 export function CommentsModerationManager({
   initialComments,
@@ -27,6 +27,9 @@ export function CommentsModerationManager({
     id: string,
     action: "approve" | "reject" | "delete"
   ) {
+    if (action === "delete" && !window.confirm("确定删除这条评论及其回复吗？")) {
+      return;
+    }
     if (action === "delete") {
       await fetch(`/api/studio/comments/${id}`, { method: "DELETE" });
     } else {
@@ -59,7 +62,7 @@ export function CommentsModerationManager({
             onClick={() => setFilter(k)}
             className={`border-2 border-ink-primary px-3 py-1 font-mono text-xs ${
               filter === k
-                ? "bg-purple-smoked text-paper-card"
+                ? "bg-cobalt text-paper-card"
                 : "bg-paper-card text-ink-primary"
             }`}
           >
@@ -69,11 +72,11 @@ export function CommentsModerationManager({
       </div>
 
       {filtered.length === 0 ? (
-        <PavementFrame className="p-8 text-center">
+        <CollageFrame className="p-8 text-center">
           <p className="font-editorial text-sm text-ink-muted">
             当前筛选下暂无评论。
           </p>
-        </PavementFrame>
+        </CollageFrame>
       ) : (
         <div className="space-y-3">
           {filtered.map((c) => (
@@ -86,10 +89,10 @@ export function CommentsModerationManager({
                   <StampBadge
                     tone={
                       c.status === "approved"
-                        ? "olive"
+                        ? "leaf"
                         : c.status === "pending"
-                          ? "purple"
-                          : "rust"
+                          ? "cobalt"
+                          : "ember"
                     }
                   >
                     {c.status === "approved"
@@ -98,7 +101,7 @@ export function CommentsModerationManager({
                         ? "待审核"
                         : "已拒绝"}
                   </StampBadge>
-                  <span className="font-display text-lg text-purple-plum">
+                  <span className="font-display text-lg text-deepsea">
                     {c.authorDisplayName}
                   </span>
                   <span className="font-mono text-xs text-ink-muted">
@@ -125,7 +128,7 @@ export function CommentsModerationManager({
                   <button
                     type="button"
                     onClick={() => handleAction(c.id, "approve")}
-                    className="border-2 border-ink-primary bg-purple-smoked px-3 py-1 font-mono text-xs text-paper-card"
+                    className="border-2 border-ink-primary bg-cobalt px-3 py-1 font-mono text-xs text-paper-card"
                   >
                     审核通过
                   </button>
@@ -142,7 +145,7 @@ export function CommentsModerationManager({
                 <button
                   type="button"
                   onClick={() => handleAction(c.id, "delete")}
-                  className="border border-pavement-rust px-3 py-1 font-mono text-xs text-pavement-rust"
+                  className="border border-ember px-3 py-1 font-mono text-xs text-ember"
                 >
                   删除
                 </button>

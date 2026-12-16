@@ -1,5 +1,8 @@
 # Sgt.X 孤心俱乐部（SgtX）— 实施计划与垂直切片路线图
 
+> 历史计划快照：2026-12-16 已按 `ADR-0004` 改为晴日拼贴色板，移除占位房间，并完成后台修复与测试加固；当前状态见 `README.md`、`docs/review/05-fix-status.md`。
+
+
 > 本计划汇总 `CONTEXT.md`、`docs/adr/0001`–`0003`、`docs/architecture.md` 与 GitHub Spec `#1`，按 Matt 垂直切片（Tracer-Bullet Vertical Slices）流程拆解为 10 个独立可验证的交付切片。所有切片已同步发布至 GitHub Issues（标签 `ready-for-agent`）并建立原生 `blocked_by` 依赖。
 
 ---

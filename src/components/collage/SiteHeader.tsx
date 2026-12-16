@@ -14,26 +14,26 @@ export function SiteHeader({
       <div className="flex flex-wrap items-center gap-4">
         <Link href="/" className="group inline-flex items-baseline gap-2.5">
           <span className="inline-flex items-baseline font-display text-2xl font-extrabold tracking-tight">
-            <span className="inline-block -rotate-6 border border-ink-primary bg-purple-plum px-1.5 py-0.5 text-paper-card shadow-[2px_2px_0_#C82829]">
+            <span className="inline-block -rotate-6 border border-ink-primary bg-deepsea px-1.5 py-0.5 text-paper-card shadow-[2px_2px_0_#C2410C]">
               S
             </span>
-            <span className="inline-block translate-y-0.5 rotate-3 border border-ink-primary silver-sheen px-1.5 py-0 font-poster italic text-ink-primary">
+            <span className="inline-block translate-y-0.5 rotate-3 border border-ink-primary sunny-sheen px-1.5 py-0 font-poster italic text-ink-primary">
               g
             </span>
-            <span className="inline-block -translate-y-0.5 -rotate-3 border border-ink-primary bg-crimson-indie px-1.5 py-0.5 text-paper-card">
+            <span className="inline-block -translate-y-0.5 -rotate-3 border border-ink-primary bg-tangerine px-1.5 py-0.5 text-paper-card">
               t
             </span>
-            <span className="inline-block rotate-3 border border-ink-primary bg-paper-card px-1.5 py-0.5 text-purple-plum shadow-[2px_2px_0_#C82829]">
+            <span className="inline-block rotate-3 border border-ink-primary bg-paper-card px-1.5 py-0.5 text-deepsea shadow-[2px_2px_0_#C2410C]">
               X
             </span>
           </span>
-          <span className="font-display text-sm font-bold text-ink-primary group-hover:text-crimson-indie">
+          <span className="font-display text-sm font-bold text-ink-primary group-hover:text-tangerine">
             Sgt.X 孤心俱乐部
           </span>
         </Link>
 
         {sectionLabel && (
-          <span className="border-l-2 border-crimson-indie pl-3 font-mono text-xs font-bold uppercase tracking-wider text-purple-plum">
+          <span className="border-l-2 border-tangerine pl-3 font-mono text-xs font-bold uppercase tracking-wider text-deepsea">
             {sectionLabel}
           </span>
         )}
@@ -42,19 +42,19 @@ export function SiteHeader({
       <nav className="flex flex-wrap items-center gap-3">
         <Link
           href="/articles"
-          className="font-mono text-xs font-bold text-ink-primary hover:text-crimson-indie hover:underline"
+          className="font-mono text-xs font-bold text-ink-primary hover:text-tangerine hover:underline"
         >
           文章
         </Link>
         <Link
           href="/fengying"
-          className="font-mono text-xs font-bold text-ink-primary hover:text-crimson-indie hover:underline"
+          className="font-mono text-xs font-bold text-ink-primary hover:text-tangerine hover:underline"
         >
           缝影
         </Link>
         <Link
           href="/letters"
-          className="font-mono text-xs font-bold text-ink-primary hover:text-crimson-indie hover:underline"
+          className="font-mono text-xs font-bold text-ink-primary hover:text-tangerine hover:underline"
         >
           来信
         </Link>

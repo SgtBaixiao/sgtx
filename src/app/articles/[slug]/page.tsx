@@ -10,7 +10,7 @@ import { ArticleBlockRenderer } from "@/components/articles/ArticleBlockRenderer
 import { ArticleCommentsSection } from "@/components/articles/ArticleCommentsSection";
 import {
   FoilTape,
-  PavementFrame,
+  CollageFrame,
   StampBadge,
 } from "@/components/collage/CollagePrimitives";
 
@@ -61,7 +61,7 @@ export default async function ArticleDetailPage({
         <div className="mb-4 flex items-center justify-between">
           <Link
             href="/articles"
-            className="font-mono text-xs text-ink-muted hover:text-purple-plum"
+            className="font-mono text-xs text-ink-muted hover:text-deepsea"
           >
             ← 返回文章列表
           </Link>
@@ -76,28 +76,28 @@ export default async function ArticleDetailPage({
         </div>
 
         <article>
-          <PavementFrame boiling className="p-6 sm:p-10">
+          <CollageFrame boiling className="p-6 sm:p-10">
             <FoilTape
               rotate={-2}
               className="absolute -top-2.5 left-1/2 -translate-x-1/2"
             />
             <header className="border-b-2 border-dashed border-ink-primary/40 pb-5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-xs font-bold text-crimson-indie">
+                <span className="font-mono text-xs font-bold text-tangerine">
                   {new Date(
                     article.publishedAt ?? article.createdAt
                   ).toLocaleDateString("zh-CN")}
                 </span>
                 {article.status === "draft" && (
-                  <StampBadge tone="silver">草稿</StampBadge>
+                  <StampBadge tone="sunny">草稿</StampBadge>
                 )}
                 {article.visibility !== "public" && (
-                  <StampBadge tone="purple">
+                  <StampBadge tone="cobalt">
                     {article.visibility === "private" ? "仅站主" : "圈层限定"}
                   </StampBadge>
                 )}
               </div>
-              <h1 className="mt-3 font-display text-4xl font-extrabold leading-tight text-purple-plum sm:text-5xl">
+              <h1 className="mt-3 font-display text-4xl font-extrabold leading-tight text-deepsea sm:text-5xl">
                 {article.title}
               </h1>
             </header>
@@ -105,7 +105,7 @@ export default async function ArticleDetailPage({
             <div className="mt-6">
               <ArticleBlockRenderer doc={article.doc} />
             </div>
-          </PavementFrame>
+          </CollageFrame>
         </article>
 
         {article.status === "published" && (

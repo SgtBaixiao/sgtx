@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { and, desc, eq, gt, isNull } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNull } from "drizzle-orm";
 import type { AppDatabase } from "@/db";
 import {
   circles,
@@ -50,6 +50,19 @@ export function hashToken(rawToken: string): string {
 
 function generateRawToken(): string {
   return crypto.randomBytes(32).toString("base64url");
+}
+
+function assertCirclesExist(db: AppDatabase, circleIds: string[]): void {
+  const unique = Array.from(new Set(circleIds));
+  if (unique.length === 0) return;
+  const found = db
+    .select({ id: circles.id })
+    .from(circles)
+    .where(inArray(circles.id, unique))
+    .all();
+  if (found.length !== unique.length) {
+    throw new ValidationError("圈层不存在，请刷新后重试");
+  }
 }
 
 function buildViewer(
@@ -322,6 +335,7 @@ export function createMemberDirect(
   const userId = crypto.randomUUID();
   const passwordHash = hashPassword(input.password);
   const circleIds = Array.from(new Set(input.circleIds ?? []));
+  assertCirclesExist(db, circleIds);
 
   db.transaction((tx) => {
     tx.insert(users)
@@ -379,6 +393,9 @@ export function updateMemberAccess(
   if (target.role === "owner" && input.isActive === false) {
     throw new ValidationError("不能停用站主账号");
   }
+  if (input.circleIds !== undefined) {
+    assertCirclesExist(db, input.circleIds);
+  }
 
   const now = Date.now();
   db.transaction((tx) => {
@@ -433,6 +450,7 @@ export function createInvite(
   const id = crypto.randomUUID();
   const expiresAt = now + hours * 3600 * 1000;
   const presetCircleIds = Array.from(new Set(input.presetCircleIds ?? []));
+  assertCirclesExist(db, presetCircleIds);
 
   db.insert(inviteTokens)
     .values({

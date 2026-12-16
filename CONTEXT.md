@@ -18,10 +18,6 @@ _Avoid_: Splash screen, loading page, welcome modal
 One of the two curated record cards ("今日的唱片" and "本周的唱片") displayed in the homepage `ON THE TURNTABLE` section and editable by the Owner.
 _Avoid_: Music player, playlist widget
 
-**Club Placeholder Room**:
-One of the four atmosphere-preserving rooms from the reference layout (`音乐室`, `放映室`, `听歌记录`, `艺术工具`) rendered as handmade collage pages reserved for future expansion.
-_Avoid_: Dead link, stub route
-
 ### People & Access
 
 **Owner**:

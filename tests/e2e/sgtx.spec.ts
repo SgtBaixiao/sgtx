@@ -39,6 +39,12 @@ test.describe.serial("SgtX Full E2E Multi-Role Journeys", () => {
     // Main canvas visible with fixed SgtX + Sgt.X 孤心俱乐部
     await expect(page.getByText("Sgt.X 孤心俱乐部")).toBeVisible();
     await expect(page.getByText("缝影", { exact: true })).toBeVisible();
+    // Only enterable rooms remain on the homepage
+    await expect(page.getByText("音乐室", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("放映室", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("听歌记录", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("艺术工具", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("写点什么", { exact: true })).toBeVisible();
 
     // Interactive Rain 「雨」 appears after curtain opens
     const rainChar = page.getByTestId("interactive-rain-char");
@@ -90,17 +96,23 @@ test.describe.serial("SgtX Full E2E Multi-Role Journeys", () => {
     const privAlbumRes = await page.goto("/fengying/rooftop-friends-only");
     expect(privAlbumRes?.status()).toBe(404);
 
+    // Removed placeholder rooms are no longer reachable
+    for (const removed of ["/music", "/cinema", "/listening", "/tools"]) {
+      const removedRes = await page.goto(removed);
+      expect(removedRes?.status()).toBe(404);
+    }
+
     // Public article + Visitor comment (held pending)
     await page.goto("/articles");
     await expect(
-      page.getByText("在紫银与纸纹之间开一家孤心俱乐部")
+      page.getByText("在晴天与纸纹之间开一家孤心俱乐部")
     ).toBeVisible();
     await expect(
       page.getByText("仅写给「挚友」圈层的夜车随笔")
     ).toHaveCount(0);
 
     await page
-      .getByText("在紫银与纸纹之间开一家孤心俱乐部")
+      .getByText("在晴天与纸纹之间开一家孤心俱乐部")
       .click();
     await page.getByPlaceholder("怎么称呼你？").fill("E2E访客");
     await page.getByPlaceholder("留下一句读后感…").fill("这是一条待审核访客留言");
@@ -111,11 +123,11 @@ test.describe.serial("SgtX Full E2E Multi-Role Journeys", () => {
 
     // Public Fengying album & lightbox
     await page.goto("/fengying");
-    await expect(page.getByText("紫银色的下午")).toBeVisible();
+    await expect(page.getByText("晴天的下午")).toBeVisible();
     await expect(page.getByText("天台胶片（挚友限定）")).toHaveCount(0);
-    await page.getByText("紫银色的下午").click();
-    await expect(page.getByText("暮紫色窗台与锡箔反光")).toBeVisible();
-    await page.getByText("暮紫色窗台与锡箔反光").click();
+    await page.getByText("晴天的下午").click();
+    await expect(page.getByText("晴空蓝窗台与向日葵反光")).toBeVisible();
+    await page.getByText("晴空蓝窗台与向日葵反光").click();
     await expect(page.getByRole("button", { name: "关闭大图" })).toBeVisible();
     await page.getByRole("button", { name: "关闭大图" }).click();
 
@@ -124,7 +136,7 @@ test.describe.serial("SgtX Full E2E Multi-Role Journeys", () => {
     await page.getByPlaceholder("怎么落款？").fill("深夜来信者");
     await page
       .getByPlaceholder("展信佳…")
-      .fill("你好 SgtX，很喜欢这版紫银复古拼贴。");
+      .fill("你好 SgtX，很喜欢这版明快拼贴。");
     await page.getByRole("button", { name: "封口投递" }).click();
     await expect(
       page.getByText("信已投入邮箱，站主拆阅审核后若精选上墙会展示在右侧。")
@@ -157,7 +169,7 @@ test.describe.serial("SgtX Full E2E Multi-Role Journeys", () => {
     // Approve pending visitor letter with reply
     await page.getByRole("link", { name: "来信审核" }).click();
     await expect(
-      page.getByText("你好 SgtX，很喜欢这版紫银复古拼贴。")
+      page.getByText("你好 SgtX，很喜欢这版明快拼贴。")
     ).toBeVisible();
     await page
       .getByPlaceholder("写一句回信…")
@@ -185,6 +197,7 @@ test.describe.serial("SgtX Full E2E Multi-Role Journeys", () => {
     expect(menuBox && menuBox.y > 460).toBe(true);
     await page.keyboard.press("Escape");
     await page.keyboard.type("这是在块式编辑器里写出的第一段正文。");
+    await expect(page.getByTestId("block-drag-handle")).toBeVisible();
     await page.getByRole("button", { name: "发布文章" }).click();
     await expect(page.getByText("已发布并同步权限")).toBeVisible();
 

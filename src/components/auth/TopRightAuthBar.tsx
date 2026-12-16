@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
+import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LogIn, LogOut, KeyRound, Sparkles, X } from "lucide-react";
 import { FoilTape, StampBadge } from "@/components/collage/CollagePrimitives";
+import { Modal } from "@/components/ui/Modal";
 
 export interface ClientViewer {
   userId: string;
@@ -25,11 +25,6 @@ export function TopRightAuthBar({
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -67,14 +62,14 @@ export function TopRightAuthBar({
       <div className="flex flex-wrap items-center justify-end gap-2">
         {viewer ? (
           <>
-            <StampBadge tone={viewer.role === "owner" ? "purple" : "silver"}>
+            <StampBadge tone={viewer.role === "owner" ? "cobalt" : "sunny"}>
               <KeyRound className="h-3 w-3" />
               <span>{viewer.displayName}</span>
             </StampBadge>
             {viewer.role === "owner" && (
               <Link
                 href="/studio"
-                className="collage-card-hover inline-flex items-center gap-1.5 border-2 border-ink-primary bg-purple-smoked px-3 py-1 font-mono text-xs text-paper-card shadow-[2px_2px_0_#1C1A21]"
+                className="collage-card-hover inline-flex items-center gap-1.5 border-2 border-ink-primary bg-cobalt px-3 py-1 font-mono text-xs text-paper-card shadow-[2px_2px_0_#1B2A41]"
               >
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>工作台</span>
@@ -83,7 +78,7 @@ export function TopRightAuthBar({
             <button
               type="button"
               onClick={handleLogout}
-              className="collage-card-hover inline-flex items-center gap-1 border-2 border-ink-primary bg-paper-card px-2.5 py-1 font-mono text-xs text-ink-primary shadow-[2px_2px_0_#1C1A21]"
+              className="collage-card-hover inline-flex items-center gap-1 border-2 border-ink-primary bg-paper-card px-2.5 py-1 font-mono text-xs text-ink-primary shadow-[2px_2px_0_#1B2A41]"
             >
               <LogOut className="h-3 w-3" />
               <span>退出</span>
@@ -94,29 +89,26 @@ export function TopRightAuthBar({
             type="button"
             onClick={() => setOpen(true)}
             data-testid="top-right-login-btn"
-            className="collage-card-hover inline-flex items-center gap-1.5 border-2 border-ink-primary bg-paper-card px-3 py-1.5 font-mono text-xs font-bold tracking-wider text-ink-primary shadow-[3px_3px_0_#C82829]"
+            className="collage-card-hover inline-flex items-center gap-1.5 border-2 border-ink-primary bg-paper-card px-3 py-1.5 font-mono text-xs font-bold tracking-wider text-ink-primary shadow-[3px_3px_0_#C2410C]"
           >
-            <LogIn className="h-3.5 w-3.5 text-crimson-indie" />
+            <LogIn className="h-3.5 w-3.5 text-tangerine" />
             <span>通行证 / 登录</span>
           </button>
         )}
       </div>
 
-      {open &&
-        mounted &&
-        createPortal(
-          <div
-            className="fixed inset-0 z-[70] flex items-center justify-center bg-purple-plum/45 p-4 backdrop-blur-[2px]"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="login-modal-title"
-          >
+      <Modal
+        open={open}
+        onClose={() => setOpen(false)}
+        labelledBy="login-modal-title"
+        overlayClassName="bg-deepsea/50 backdrop-blur-[2px]"
+      >
           <div className="relative w-full max-w-md border-2 border-ink-primary bg-paper-card p-6 collage-shadow">
             <FoilTape
               rotate={-3}
               className="absolute -top-2.5 left-1/2 -translate-x-1/2"
             />
-            <div className="pointer-events-none absolute inset-[5px] border border-dashed border-pavement-rust/70" />
+            <div className="pointer-events-none absolute inset-[5px] border border-dashed border-ember/70" />
 
             <div className="relative z-10">
               <div className="mb-4 flex items-start justify-between">
@@ -126,7 +118,7 @@ export function TopRightAuthBar({
                   </p>
                   <h2
                     id="login-modal-title"
-                    className="mt-1 font-display text-2xl text-purple-plum"
+                    className="mt-1 font-display text-2xl text-deepsea"
                   >
                     Sgt.X 孤心俱乐部通行证
                   </h2>
@@ -134,7 +126,7 @@ export function TopRightAuthBar({
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="border border-ink-primary bg-paper-aged p-1 text-ink-primary hover:bg-purple-mist"
+                  className="border border-ink-primary bg-paper-aged p-1 text-ink-primary hover:bg-skymist"
                   aria-label="关闭登录弹窗"
                 >
                   <X className="h-4 w-4" />
@@ -156,7 +148,7 @@ export function TopRightAuthBar({
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="输入账号名"
-                    className="w-full border-2 border-ink-primary bg-paper-base px-3 py-2 font-editorial text-sm text-ink-primary focus:border-purple-smoked focus:outline-none"
+                    className="w-full border-2 border-ink-primary bg-paper-base px-3 py-2 font-editorial text-sm text-ink-primary focus:border-cobalt focus:outline-none"
                   />
                 </div>
                 <div>
@@ -169,12 +161,12 @@ export function TopRightAuthBar({
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full border-2 border-ink-primary bg-paper-base px-3 py-2 font-editorial text-sm text-ink-primary focus:border-purple-smoked focus:outline-none"
+                    className="w-full border-2 border-ink-primary bg-paper-base px-3 py-2 font-editorial text-sm text-ink-primary focus:border-cobalt focus:outline-none"
                   />
                 </div>
 
                 {error && (
-                  <p className="border border-pavement-rust bg-pavement-rust/10 px-3 py-2 font-mono text-xs text-pavement-rust">
+                  <p className="border border-ember bg-ember/10 px-3 py-2 font-mono text-xs text-ember">
                     {error}
                   </p>
                 )}
@@ -190,7 +182,7 @@ export function TopRightAuthBar({
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="border-2 border-ink-primary bg-purple-smoked px-4 py-2 font-mono text-xs text-paper-card shadow-[2px_2px_0_#1C1A21] disabled:opacity-60"
+                    className="border-2 border-ink-primary bg-cobalt px-4 py-2 font-mono text-xs text-paper-card shadow-[2px_2px_0_#1B2A41] disabled:opacity-60"
                   >
                     {submitting ? "核验中..." : "核验通行证"}
                   </button>
@@ -198,9 +190,7 @@ export function TopRightAuthBar({
               </form>
             </div>
           </div>
-        </div>,
-          document.body
-        )}
+      </Modal>
     </>
   );
 }
