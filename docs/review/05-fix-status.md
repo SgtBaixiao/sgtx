@@ -31,9 +31,15 @@
 
 ## 仍需处理 / 条件限制
 
-- **`.env.example` 未创建**：写入该路径被工具凭据保护规则拒绝；README 与 `docs/deploy-runbook.md` 已提供完整变量列表，需由用户手动创建或由工具放行后补上。
+- **`.env.example`**：已于 2026-12-24 补齐根目录 `.env.example`，README 部署步骤同步改为从示例复制。
 - **完整 `npm audit`**：生产依赖为 0 漏洞；开发依赖仍有少量 moderate 提示（如旧 esbuild 传递依赖），以实际运行结果为准。
-- **GitHub Issues 与远端推送**：未修改 Issue 状态、未提交或推送远端分支；交接时按仓库流程处理。
+- **GitHub Issues**：`#1`–`#11` 仍保持 OPEN，部分勾选项文字已被 `ADR-0004` 替代（如紫银配色、占位房间），需站主确认后再按实际状态整理或关闭。
+
+## 2026-12-24 复核
+
+- 代码已推送至 `origin/main`（`821568e`），本次补交 `.env.example`、文档更新与本地 `screenshot/` 忽略规则。
+- 本机复跑：`npm run typecheck`、`npm run lint`、`npm test`（22 项）、`npm run build`、`npm run test:e2e`（4 条多角色旅程）全部通过；`npm audit --omit=dev` 为 0 漏洞。
+- 腾讯云服务器（`122.51.96.246`，域名 `sgtxlonelyheart.club`）公网 80 端口由 Caddy 返回 308 跳转 HTTPS，但 443 在本机探测时被重置（与未备案域名被阻断的表现一致）；SSH 当前本机密钥未获授权，部署与真机验收仍未执行。
 
 ## 本轮新增/调整的测试
 

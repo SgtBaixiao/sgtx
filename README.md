@@ -43,7 +43,7 @@ npm run test:e2e   # 需要本机 Chrome；使用临时 SQLite/媒体目录启�
 
 完整步骤（HTTPS、备份恢复、升级与排障）见 [`docs/deploy-runbook.md`](docs/deploy-runbook.md)。最小流程：
 
-1. 在仓库根目录手动创建 `.env`，至少配置：
+1. 在仓库根目录复制 `.env.example` 为 `.env`（`cp .env.example .env`）并至少配置：
    ```ini
    NODE_ENV=production
    TZ=Asia/Shanghai
