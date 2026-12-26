@@ -27,7 +27,7 @@ npm run dev
 访问 `http://localhost:3000`。
 
 > 生产部署只用 `seed:owner` 初始化空白站主账号：
-> `OWNER_USERNAME=sgtx OWNER_INITIAL_PASSWORD=你的强密码 npm run seed:owner`
+> `OWNER_USERNAME=Sgt.X OWNER_DISPLAY_NAME=Sgt.X OWNER_INITIAL_PASSWORD=你的强密码 npm run seed:owner`
 
 ## 验证与测试
 
@@ -36,37 +36,43 @@ npm run typecheck
 npm run lint
 npm test
 npm run build
+npm run build:deploy
 npm run test:e2e   # 需要本机 Chrome；使用临时 SQLite/媒体目录启动真实 standalone 构建
 ```
 
-## 腾讯云 CVM 部署（Docker Compose）
+## 腾讯云 CVM 编译部署（Node.js + systemd，无 Docker）
 
-完整步骤（HTTPS、备份恢复、升级与排障）见 [`docs/deploy-runbook.md`](docs/deploy-runbook.md)。最小流程：
+完整步骤（环境准备、HTTPS、备份恢复、升级与排障）见 [`docs/deploy-runbook.md`](docs/deploy-runbook.md)。最小流程：
 
-1. 在仓库根目录复制 `.env.example` 为 `.env`（`cp .env.example .env`）并至少配置：
+1. 服务器准备 Node.js 22 LTS、原生构建工具（`build-essential python3` 用于 `better-sqlite3`）与 `sqlite3`，创建运行用户 `sgtx` 并将代码放到 `/opt/sgtx`。
+2. 在仓库根目录复制 `.env.example` 为 `.env`（`cp .env.example .env`）并至少配置：
    ```ini
    NODE_ENV=production
    TZ=Asia/Shanghai
    PORT=3000
-   DATABASE_PATH=/app/data/db/sgtx.db
-   MEDIA_DIR=/app/data/media
-   OWNER_USERNAME=sgtx
-   OWNER_DISPLAY_NAME=SgtX
+   DATABASE_PATH=/opt/sgtx/data/db/sgtx.db
+   MEDIA_DIR=/opt/sgtx/data/media
+   OWNER_USERNAME=Sgt.X
+   OWNER_DISPLAY_NAME=Sgt.X
    OWNER_INITIAL_PASSWORD=请替换为高强度密码
    COOKIE_INSECURE=false
    ```
-2. 准备持久化目录（容器以 UID 1000 的 `node` 用户运行）：
+3. 准备持久化目录并编译生产产物：
    ```bash
-   mkdir -p data/db data/media
-   sudo chown -R 1000:1000 data
+   mkdir -p /opt/sgtx/data/db /opt/sgtx/data/media
+   npm ci
+   npm run build:deploy
+   set -a && source .env && set +a && node .next/standalone/seed-owner.cjs
    ```
-3. 构建并启动：
+4. 安装并启动 `deploy/sgtx.service`（systemd）：
    ```bash
-   docker compose up -d --build
-   docker compose exec web node seed-owner.cjs
+   sudo chown -R sgtx:sgtx /opt/sgtx
+   sudo cp deploy/sgtx.service /etc/systemd/system/sgtx.service
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now sgtx
    curl -fsS http://127.0.0.1:3000/api/health
    ```
-4. 使用 `deploy/Caddyfile`（自动 HTTPS）或 `deploy/nginx.conf`（示例含 443 与证书路径）配置域名反代；通过 HTTPS 访问时保持 `COOKIE_INSECURE=false`。仅在纯 HTTP 临时访问时设为 `true`。
-5. 定期运行 `bash scripts/backup.sh` 备份 `./data/db` 与 `./data/media`（默认保留最近 14 份并校验 SQLite 完整性）。
+5. 使用 `deploy/Caddyfile`（自动 HTTPS）或 `deploy/nginx.conf`（示例含 443 与证书路径）配置域名反代；通过 HTTPS 访问时保持 `COOKIE_INSECURE=false`。仅在纯 HTTP 临时访问时设为 `true`。
+6. 定期运行 `bash scripts/backup.sh` 备份 `./data/db` 与 `./data/media`（默认保留最近 14 份并校验 SQLite 完整性）。
 
-> 生产环境禁止运行 `seed-demo`（脚本会检查 `NODE_ENV=production` 并退出；只有显式设置 `ALLOW_DEMO_SEED=1` 才允许）。
+> 生产环境禁止运行 `seed-demo`（脚本会检查 `NODE_ENV=production` 并退出；只有显式设置 `ALLOW_DEMO_SEED=1` 才允许）。`npm run build:deploy` 产物仅打包 `seed-owner.cjs`，不包含 `seed-demo.cjs`。

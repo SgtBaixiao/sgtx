@@ -1,6 +1,6 @@
 # Next.js App Router Standalone + SQLite (WAL) + Local Media Volume on Tencent Cloud CVM
 
-Status: accepted
+Status: accepted (SQLite WAL & local media decisions remain active; Docker deployment superseded by ADR-0005)
 
 We will run the entire SgtX application as a single Next.js App Router (TypeScript) full-stack container on the user's Tencent Cloud CVM, backed by SQLite in WAL mode via Drizzle ORM and a local mounted disk volume for media assets.
 
@@ -13,4 +13,4 @@ We will run the entire SgtX application as a single Next.js App Router (TypeScri
 ## Consequences
 
 - Database and media storage must be isolated behind clean internal modules (`db` handle injection and a `MediaStore` interface) so migrating to PostgreSQL or Tencent COS later only swaps the adapter.
-- Docker deployments must run a single writer container against the mounted SQLite file (`./data/db/sgtx.db`) with `WAL` mode and `busy_timeout` enabled.
+- Deployments must run a single writer process against the SQLite file (`./data/db/sgtx.db`) with `WAL` mode and `busy_timeout` enabled.

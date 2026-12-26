@@ -34,6 +34,10 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "*": ["./node_modules/@img/**/*"],
   },
+  outputFileTracingExcludes: {
+    "/*": ["./data/**/*"],
+    "next-server": ["./data/**/*"],
+  },
   async headers() {
     return [
       {

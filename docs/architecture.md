@@ -306,18 +306,19 @@ Internet (HTTPS 443)
 ┌────────────────────────────┐
 │ Caddy (或 Nginx) 反向代理   │  <- 自动申请/续期 Let's Encrypt 证书，gzip/zstd，请求体上限 20MB
 └─────────────┬──────────────┘
-              │ HTTP :3000 (Docker 内网)
+              │ HTTP :3000 (127.0.0.1 回环)
               ▼
 ┌────────────────────────────┐
-│ Next.js Standalone 容器    │  <- Node 22 LTS + sharp，单进程，内存 ~150-250MB
+│ Next.js Standalone (systemd)│  <- Node 22 LTS + sharp，单进程，内存 ~150-250MB
 │  - TZ=Asia/Shanghai        │
-│  - ENV: SESSION_SECRET 等  │
+│  - ENV: /opt/sgtx/.env     │
 └──────┬──────────────┬──────┘
        │              │
        ▼              ▼
-  ./data/db/     ./data/media/   (宿主机 Bind Mount 持久化卷，权限 700)
+  ./data/db/     ./data/media/   (宿主机持久化目录，权限 700)
    sgtx.db*       <uuid>/*.webp
 ```
 
-- **站主初始化**：首次部署执行 `docker compose exec web npm run seed:owner`（读取 `.env` 中的 `OWNER_USERNAME` / `OWNER_DISPLAY_NAME` / `OWNER_INITIAL_PASSWORD`，幂等创建唯一站主账号与默认示例唱片槽）。
+- **构建打包**：服务器执行 `npm run build:deploy`，生成 `.next/standalone/`（含静态资源与 `seed-owner.cjs`，不含 `seed-demo.cjs`）。
+- **站主初始化**：首次部署加载 `.env` 后执行 `node .next/standalone/seed-owner.cjs`（读取 `OWNER_USERNAME` / `OWNER_DISPLAY_NAME` / `OWNER_INITIAL_PASSWORD`，幂等创建唯一站主账号）。
 - **备份策略**：提供 `scripts/backup.sh`，使用 SQLite 在线热备份（`sqlite3 sgtx.db ".backup ..."`）结合 `tar.gz` 打包 `./data/media`，可配合宿主机 `cron` 每日归档至本地或腾讯云 COS。
